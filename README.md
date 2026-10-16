@@ -40,16 +40,16 @@ re-deriving "how do I draw a slider" or "how do I triangulate a sphere" from scr
 > pushed through the publish workflow — there's nothing at these coordinates until
 > then.
 
-FranklyLib publishes to its own self-hosted Maven repo via GitHub Pages. Add it as a
-dependency in your loom project:
+FranklyLib publishes a static Maven repository to GitHub Pages, so it does not need a
+personal server. Add it as a dependency in your Loom project:
 
 ```gradle
 repositories {
-    maven { url = 'https://repo-frank1o3.duckdns.org/' }
+    maven { url = 'https://frank1o3.github.io/franklylib/' }
 }
 
 dependencies {
-    modImplementation "com.frank1o3:franklylib:${franklylib_version}"
+    modImplementation "com.frank1o3.franklylib:franklylib:${franklylib_version}"
 }
 ```
 
@@ -57,6 +57,16 @@ Replace `${franklylib_version}` with an actual released version (matches
 `mod_version` in `gradle.properties` at release time) — check the repo's
 [Releases](https://github.com/frank1o3/franklylib/releases) page for available
 versions.
+
+### Publishing
+
+The GitHub Actions workflow publishes the Maven artifacts to GitHub Pages after a
+successful build on the default branch. You can also run it manually from the
+repository's **Actions** tab. The first time, set **Settings → Pages → Build and
+deployment → Source** to **GitHub Actions**. No server or Maven credentials are
+required. To produce the same repository locally, run
+`./gradlew publishMavenJavaPublicationToLocalRepoRepository`; the files are written to
+`build/repo`.
 
 FranklyLib is also published to [Modrinth](https://modrinth.com/), which hosts its own
 Maven repo per project if you'd rather depend on that instead:

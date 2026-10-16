@@ -6,12 +6,6 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
-def isGithubActions = System.getenv("GITHUB_ACTIONS") == "true"
-
-def reposiliteHost = isGithubActions
-    ? "https://repo-frank1o3.duckdns.org"
-    : "http://cachyos-server:8080"
-
 repositories {
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
@@ -87,15 +81,5 @@ publishing {
             url = uri("${rootProject.layout.buildDirectory.get()}/repo")
         }
 
-        maven {
-            name = "Reposilite"
-            url = uri("${reposiliteHost}/frank1o3")
-            allowInsecureProtocol = !isGithubActions
-
-            credentials {
-                username = System.getProperty("reposiliteUsername")
-                password = System.getProperty("reposilitePassword")
-            }
-        }
     }
 }
