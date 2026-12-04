@@ -9,6 +9,8 @@ All widgets share a flat visual language: solid semi-transparent fill, a lighter
 on hover/focus, a darker fill when disabled, and a thin border where applicable. Build
 your own widgets to match this palette if you want them to feel native to the kit.
 
+Most widgets can also opt into a resource-pack style or animation. See the [style guide](ui-styles.md) and [animation guide](ui-animations.md) for asset formats and supported widgets.
+
 ---
 
 ## FranklyButton
@@ -180,6 +182,66 @@ FranklyTabBar<Section> tabs = FranklyTabBar.<Section>builder()
 | `.labelMapper(Function<T, Component>)` | Value → display label |
 | `.current(T)` | Initially-active tab |
 | `.onSelect(Consumer<T>)` | Called when a different tab is clicked |
+
+---
+
+## FranklyNumberInput
+
+A numeric field with text editing and increment/decrement buttons. Values can be
+bounded, snapped to a step, and formatted for display.
+
+```java
+FranklyNumberInput amount = FranklyNumberInput.builder()
+        .bounds(x, y, 120, 20)
+        .min(0)
+        .max(100)
+        .step(1)
+        .initialValue(5)
+        .integer(true)
+        .onValueCommitted(value -> apply(value))
+        .build();
+```
+
+Use `.formatter(...)` to supply a custom `Component` label. `.onValueChanged(...)`
+runs as the value changes; `.onValueCommitted(...)` runs when the edit is finalized.
+The built widget also provides `getValue()` and `setValue(double)`.
+
+---
+
+## FranklyScrollPanel
+
+A clipped vertical container that routes input to its child widgets. Add children at
+fixed vertical offsets, then add the panel itself to the screen; don't add the child
+widgets separately.
+
+```java
+FranklyScrollPanel panel = FranklyScrollPanel.create(x, y, 180, 100);
+panel.addChild(FranklyButton.builder()
+        .bounds(x, y, 180, 20)
+        .message(Component.literal("First item"))
+        .build(), 0);
+addRenderableWidget(panel);
+```
+
+The panel places each child at its own X coordinate and at `panel Y + offset - scroll`.
+Use `clearChildren()` to replace its contents.
+
+---
+
+## FranklyEntityPreviewWidget
+
+Renders a living entity inside a screen-space box. The preview follows the cursor and
+can preserve the entity's current scale.
+
+```java
+FranklyEntityPreviewWidget preview = FranklyEntityPreviewWidget.builder()
+        .bounds(x, y, 120, 160)
+        .previewSize(80)
+        .entity(() -> Minecraft.getInstance().player)
+        .lockedScale(1.0f)
+        .build();
+addRenderableWidget(preview);
+```
 
 ---
 

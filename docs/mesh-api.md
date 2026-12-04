@@ -199,9 +199,6 @@ vertex list" to "submitted triangles positioned relative to a body part."
 
 ### GUI-space mesh rendering
 
-Not currently implemented. Rendering a `Mesh` inside a 2D screen (e.g. a rotating
-preview built from geometry instead of a texture) would reuse the same
-`CustomGeometryRenderCommand` with a `PoseStack` built from screen coordinates instead
-of an entity's world transform — but the exact projection setup depends on how "3D in
-a 2D screen" is composed in the consuming mod, so it's left out of this version of the
-library.
+FranklyLib does not provide a screen-space mesh widget. A mod can submit a
+`CustomGeometryRenderCommand` from its own GUI rendering code, but it must set up the
+screen transform and projection itself.
