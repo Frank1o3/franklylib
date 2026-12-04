@@ -79,6 +79,8 @@ public final class FranklyConfigHolder<T> {
 
     private final AtomicBoolean dirty = new AtomicBoolean(false);
     private final AtomicBoolean saveInProgress = new AtomicBoolean(false);
+    private final Object diskWriteLock = new Object();
+    private long saveRevision;
     private final ExecutorService ioExecutor;
 
     private final List<Consumer<T>> reloadListeners = new ArrayList<>();
@@ -147,18 +149,28 @@ public final class FranklyConfigHolder<T> {
     }
 
     /** Writes to disk asynchronously if dirty; no-op otherwise. */
-    public void saveIfDirty() {
+    public synchronized void saveIfDirty() {
         if (!dirty.get() || !saveInProgress.compareAndSet(false, true)) {
             return;
         }
-        T snapshot = current;
+        JsonObject snapshot = schema.serialize(current);
+        long revision;
+        synchronized (diskWriteLock) {
+            revision = ++saveRevision;
+        }
+        // Clear the dirtiness represented by this snapshot before releasing the
+        // holder lock. Any later update sets it again and will trigger another save.
+        dirty.set(false);
         ioExecutor.execute(() -> {
             try {
-                if (!dirty.compareAndSet(true, false)) {
-                    return;
+                synchronized (diskWriteLock) {
+                    if (revision != saveRevision) {
+                        return;
+                    }
+                    writeJsonToDisk(snapshot);
                 }
-                writeToDisk(snapshot);
-                saveListeners.forEach(listener -> listener.accept(snapshot));
+                T saved = current;
+                saveListeners.forEach(listener -> listener.accept(saved));
             } finally {
                 saveInProgress.set(false);
                 if (dirty.get()) {
@@ -170,10 +182,14 @@ public final class FranklyConfigHolder<T> {
 
     /** Writes to disk unconditionally, on the calling thread. Intended for shutdown hooks. */
     public synchronized void save() {
-        writeToDisk(current);
+        JsonObject snapshot = schema.serialize(current);
         dirty.set(false);
-        T snapshot = current;
-        saveListeners.forEach(listener -> listener.accept(snapshot));
+        synchronized (diskWriteLock) {
+            ++saveRevision;
+            writeJsonToDisk(snapshot);
+        }
+        T saved = current;
+        saveListeners.forEach(listener -> listener.accept(saved));
     }
 
     /**
@@ -280,7 +296,10 @@ public final class FranklyConfigHolder<T> {
     }
 
     private void writeToDisk(T instance) {
-        JsonObject root = schema.serialize(instance);
+        writeJsonToDisk(schema.serialize(instance));
+    }
+
+    private void writeJsonToDisk(JsonObject root) {
         try {
             if (path.getParent() != null) {
                 Files.createDirectories(path.getParent());

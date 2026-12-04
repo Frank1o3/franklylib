@@ -50,20 +50,25 @@ public record CustomGeometryRenderCommand(
 
     @Override
     public void render(PoseStack.Pose pose, VertexConsumer vertexConsumer) {
-        if (mesh == null || mesh.vertices() == null || mesh.indices() == null) {
+        if (mesh == null) {
+            return;
+        }
+        MeshVertex[] vertices = mesh.vertices();
+        int[] indices = mesh.indices();
+        if (indices.length == 0 || vertices.length == 0) {
             return;
         }
 
         Matrix4f matrix4f = pose.pose();
         Matrix3f matrix3f = pose.normal();
 
-        for (int i = 0; i < mesh.indices().length; i += 3) {
-            int i0 = mesh.indices()[i];
-            int i1 = mesh.indices()[i + 1];
-            int i2 = mesh.indices()[i + 2];
-            MeshVertex a = mesh.vertices()[i0];
-            MeshVertex b = mesh.vertices()[i1];
-            MeshVertex c = mesh.vertices()[i2];
+        for (int i = 0; i < indices.length; i += 3) {
+            int i0 = indices[i];
+            int i1 = indices[i + 1];
+            int i2 = indices[i + 2];
+            MeshVertex a = vertices[i0];
+            MeshVertex b = vertices[i1];
+            MeshVertex c = vertices[i2];
             Vec3 pa = deformedPositions[i0];
             Vec3 pb = deformedPositions[i1];
             Vec3 pc = deformedPositions[i2];

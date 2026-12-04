@@ -328,13 +328,14 @@ public final class MeshBuilder {
         List<Integer> indices = new ArrayList<>();
         int offset = 0;
         for (Mesh mesh : meshes) {
-            for (MeshVertex vertex : mesh.vertices()) {
+            MeshVertex[] meshVertices = mesh.vertices();
+            for (MeshVertex vertex : meshVertices) {
                 vertices.add(vertex);
             }
             for (int index : mesh.indices()) {
                 indices.add(index + offset);
             }
-            offset += mesh.vertices().length;
+            offset += meshVertices.length;
         }
         return Mesh.of(vertices.toArray(new MeshVertex[0]), indices.stream().mapToInt(Integer::intValue).toArray());
     }

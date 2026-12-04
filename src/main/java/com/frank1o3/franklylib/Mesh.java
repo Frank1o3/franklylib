@@ -1,8 +1,35 @@
 package com.frank1o3.franklylib;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 public record Mesh(MeshVertex[] vertices, int[] indices) {
+    public Mesh {
+        vertices = Objects.requireNonNull(vertices, "vertices").clone();
+        indices = Objects.requireNonNull(indices, "indices").clone();
+        if (indices.length % 3 != 0) {
+            throw new IllegalArgumentException("Mesh indices must be a triangle list.");
+        }
+        for (int index : indices) {
+            if (index < 0 || index >= vertices.length) {
+                throw new IllegalArgumentException("Mesh index out of bounds: " + index);
+            }
+        }
+        for (MeshVertex vertex : vertices) {
+            Objects.requireNonNull(vertex, "mesh vertex");
+        }
+    }
+
+    @Override
+    public MeshVertex[] vertices() {
+        return vertices.clone();
+    }
+
+    @Override
+    public int[] indices() {
+        return indices.clone();
+    }
+
     public static Mesh of(MeshVertex[] vertices, int[] indices) {
         return new Mesh(vertices, indices);
     }
