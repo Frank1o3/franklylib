@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -96,33 +97,39 @@ public abstract class BaseFranklyScreen extends Screen {
         try {
             renderables = ((ScreenAccessor) this).getRenderables();
         } catch (Throwable t) {
+            FranklyInputPriority.update(this, null, mouseX, mouseY);
             super.extractRenderState(graphics, mouseX, mouseY, delta);
             return;
         }
 
         if (renderables == null || renderables.isEmpty()) {
+            FranklyInputPriority.update(this, null, mouseX, mouseY);
             return;
         }
 
         List<Renderable> sorted = new ArrayList<>(renderables);
         sorted.sort(Comparator.comparingInt(FranklyDepthAware::getZIndex));
+        AbstractWidget pointerTarget = null;
+        for (int i = sorted.size() - 1; i >= 0; i--) {
+            if (sorted.get(i) instanceof AbstractWidget widget
+                    && widget.visible && widget.active && widget.isMouseOver(mouseX, mouseY)) {
+                pointerTarget = widget;
+                break;
+            }
+        }
+        FranklyInputPriority.update(this, pointerTarget, mouseX, mouseY);
+
         for (Renderable renderable : sorted) {
             renderable.extractRenderState(graphics, mouseX, mouseY, delta);
         }
 
         // Draw only the tooltip belonging to the topmost hovered widget.
-        for (int i = sorted.size() - 1; i >= 0; i--) {
-            Renderable renderable = sorted.get(i);
-            if (renderable instanceof AbstractWidget widget && widget.isMouseOver(mouseX, mouseY)) {
-                if (renderable instanceof FranklyTooltipSource source
-                        && source.isFranklyTooltipHovered(mouseX, mouseY)
-                        && source.getFranklyTooltip() != null) {
-                    Font font = Minecraft.getInstance().font;
-                    FranklyTooltipUtils.drawTooltip(graphics, font, mouseX + 8, mouseY + 8,
-                            source.getFranklyTooltip());
-                }
-                break;
-            }
+        if (pointerTarget instanceof FranklyTooltipSource source
+                && source.isFranklyTooltipHovered(mouseX, mouseY)
+                && source.getFranklyTooltip() != null) {
+            Font font = Minecraft.getInstance().font;
+            FranklyTooltipUtils.drawTooltip(graphics, font, mouseX + 8, mouseY + 8,
+                    source.getFranklyTooltip());
         }
     }
 
@@ -134,6 +141,7 @@ public abstract class BaseFranklyScreen extends Screen {
         }
         // Event dispatch tests front-to-back: elements with highest z-index receive clicks first
         List<GuiEventListener> sorted = new ArrayList<>(baseChildren);
+        Collections.reverse(sorted);
         sorted.sort((a, b) -> Integer.compare(FranklyDepthAware.getZIndex(b), FranklyDepthAware.getZIndex(a)));
         return sorted;
     }

@@ -8,6 +8,7 @@
     "border": "#FF3A3A5E",
     "text": "#FFFFFFFF",
     "disabled_text": "#FF888899",
-    "accent": "#FF7A9CFF"
+    "accent": "#FF7A9CFF",
+    "selected_background": "#887A9CFF"
   }
 }

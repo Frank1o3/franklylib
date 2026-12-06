@@ -57,7 +57,7 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
         if (!isActive()) {
             return false;
         }
-        if (expanded) {
+        if (expanded || expansionProgress > 0.001f) {
             int optionHeight = Math.max(14, getHeight());
             int listHeight = Math.min(options.size() * optionHeight, 140);
             return mouseX >= getX() && mouseX < getRight()
@@ -69,11 +69,13 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         updateExpansion();
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
+        boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
-                isHoveredOrFocused(), active, getX() + getWidth() / 2f, getY() + getHeight() / 2f);
+                hoveredOrFocused, active, getX() + getWidth() / 2f, getY() + getHeight() / 2f);
 
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT);
-        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), active);
+        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), getWidth(), getHeight(), hoveredOrFocused, active);
 
         Font font = Minecraft.getInstance().font;
         int textColor = FranklyUiAnimations.applyAlpha(uiStyle.text(active), frame.alpha());
@@ -85,7 +87,7 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
         graphics.text(font, "▾", getX() + getWidth() - 14, getY() + (getHeight() - font.lineHeight) / 2, textColor,
                 false);
 
-        if (isHovered()) {
+        if (hovered) {
             graphics.requestCursor(active ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
         FranklyUiAnimations.endTransform(graphics);
@@ -103,11 +105,19 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
             for (int i = 0; i < options.size(); i++) {
                 T option = options.get(i);
                 int y = listY + i * optionHeight;
-                int bg = (mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= y && mouseY < y + optionHeight)
-                        ? uiStyle.hoverBackground() : uiStyle.background();
+                boolean rowHovered = hovered && mouseX >= getX() && mouseX < getRight()
+                        && mouseY >= y && mouseY < y + optionHeight;
+                boolean selected = java.util.Objects.equals(option, current);
+                int bg = selected ? uiStyle.selectedBackground()
+                        : rowHovered ? uiStyle.hoverBackground() : uiStyle.background();
                 graphics.fill(getX() + 1, y, getX() + getWidth() - 1, y + optionHeight,
                         alpha(bg, expansionProgress));
-                graphics.text(font, labelMapper.apply(option), getX() + uiStyle.padding(), y + 3,
+                if (selected) {
+                    graphics.fill(getX() + 1, y, getX() + 3, y + optionHeight,
+                            alpha(uiStyle.accentColor(), expansionProgress));
+                }
+                int textX = getX() + uiStyle.padding() + (selected ? 2 : 0);
+                graphics.text(font, labelMapper.apply(option), textX, y + 3,
                         alpha(uiStyle.text(active), expansionProgress), false);
             }
             graphics.disableScissor();

@@ -71,10 +71,11 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         LivingEntity entity = entitySupplier.get();
         FranklyUiStyles.resolve(style, new FranklyUiStyle(0x33000000, 0x33000000, 0x33000000, 0,
                 0xFFFFFFFF, 0xFFFFFFFF, 0, 0, FranklyUiStyle.BorderType.NONE, 0, 0))
-                .drawBox(graphics, getX(), getY(), width, height, isHoveredOrFocused(), active);
+                .drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
         if (entity == null) {
             net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
             Component noEntityText = Component.literal("—");
@@ -136,7 +137,7 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (!active || !isHovered()) {
+        if (!active || !FranklyInputPriority.isHovered(this, isHovered())) {
             return false;
         }
         zoom = Mth.clamp(zoom + (float) vertical * ZOOM_STEP, MIN_ZOOM, MAX_ZOOM);

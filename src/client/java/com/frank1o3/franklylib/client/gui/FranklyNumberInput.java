@@ -178,14 +178,16 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
+        boolean pointerPriority = FranklyInputPriority.isHovered(this, isHovered());
         Font font = Minecraft.getInstance().font;
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
-                isHoveredOrFocused(), active, getX() + width / 2f, getY() + height / 2f);
+                hoveredOrFocused, active, getX() + width / 2f, getY() + height / 2f);
 
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG_HOVER, 0x54222222, COLOR_BORDER, COLOR_TEXT,
                         COLOR_TEXT_DISABLED, COLOR_CURSOR, TEXT_PADDING, FranklyUiStyle.BorderType.SQUARE, 0, 1));
-        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), width, height, isHoveredOrFocused(), active);
+        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
 
         // Text area (excluding buttons)
         int textLeft = getX() + uiStyle.padding();
@@ -212,8 +214,8 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
         int btnHeight = height - 2;
 
         // Up button
-        boolean hoverUp = isMouseOverButton(mouseX, mouseY, btnX, btnY, BUTTON_WIDTH, btnHeight / 2);
-        boolean hoverDown = isMouseOverButton(mouseX, mouseY, btnX, btnY + btnHeight / 2, BUTTON_WIDTH, btnHeight / 2);
+        boolean hoverUp = pointerPriority && isMouseOverButton(mouseX, mouseY, btnX, btnY, BUTTON_WIDTH, btnHeight / 2);
+        boolean hoverDown = pointerPriority && isMouseOverButton(mouseX, mouseY, btnX, btnY + btnHeight / 2, BUTTON_WIDTH, btnHeight / 2);
         int upBg = !active ? COLOR_BUTTON_DISABLED : hoverUp ? COLOR_BUTTON_HOVER : COLOR_BUTTON_BG;
         int downBg = !active ? COLOR_BUTTON_DISABLED : hoverDown ? COLOR_BUTTON_HOVER : COLOR_BUTTON_BG;
 
@@ -301,7 +303,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (!active || !isHovered())
+        if (!active || !FranklyInputPriority.isHovered(this, isHovered()))
             return false;
         adjustBy(Math.signum(vertical) * step);
         commit();

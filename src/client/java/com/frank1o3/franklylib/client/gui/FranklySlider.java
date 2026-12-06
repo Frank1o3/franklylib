@@ -228,15 +228,16 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         if (!visible) {
             return;
         }
+        boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         Font font = Minecraft.getInstance().font;
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
-                isHoveredOrFocused(), active, getX() + width / 2f, getY() + height / 2f);
+                hoveredOrFocused, active, getX() + width / 2f, getY() + height / 2f);
 
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(COLOR_TRACK_BG, COLOR_TRACK_BG, COLOR_TRACK_BG, 0,
                         COLOR_TEXT_NORMAL, COLOR_TEXT_DISABLED, COLOR_FILL_ACTIVE, TRACK_INSET,
                         FranklyUiStyle.BorderType.NONE, 0, 0));
-        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), width, height, isHoveredOrFocused(), active);
+        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
 
         int fillRight = getX() + TRACK_INSET + (int) (normalized * (width - TRACK_INSET * 2));
         graphics.fill(
@@ -282,7 +283,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (!active || !isHovered()) {
+        if (!active || !FranklyInputPriority.isHovered(this, isHovered())) {
             return false;
         }
         nudge(Math.signum(vertical));

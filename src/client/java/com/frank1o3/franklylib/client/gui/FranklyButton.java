@@ -64,13 +64,15 @@ public class FranklyButton extends Button implements FranklyDepthAware {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
+        boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
-                isHoveredOrFocused(), active, getX() + getWidth() / 2f, getY() + getHeight() / 2f);
+                hoveredOrFocused, active, getX() + getWidth() / 2f, getY() + getHeight() / 2f);
 
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG_HOVER, COLOR_BG_DISABLED, 0, COLOR_TEXT, COLOR_TEXT_DISABLED, 0, 2,
                         FranklyUiStyle.BorderType.NONE, 0, 0));
-        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), active);
+        uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), getWidth(), getHeight(), hoveredOrFocused, active);
 
         Font font = Minecraft.getInstance().font;
         int textColor = FranklyUiAnimations.applyAlpha(uiStyle.text(active), frame.alpha());
@@ -79,7 +81,7 @@ public class FranklyButton extends Button implements FranklyDepthAware {
         FranklyGuiUtils.drawFittedText(FranklyGuiUtils.Justify.CENTER, graphics, font, getMessage(),
                 left, getY(), right, getY() + getHeight(), textColor);
 
-        if (isHovered()) {
+        if (hovered) {
             graphics.requestCursor(active ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
         FranklyUiAnimations.endTransform(graphics);

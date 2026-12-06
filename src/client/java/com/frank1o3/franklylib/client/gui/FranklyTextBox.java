@@ -76,10 +76,11 @@ public class FranklyTextBox extends AbstractWidget implements FranklyDepthAware 
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG, COLOR_BG, COLOR_BORDER, COLOR_TEXT, COLOR_TEXT, COLOR_CURSOR, 3,
                         FranklyUiStyle.BorderType.SQUARE, 0, 1));
-        uiStyle.drawBox(graphics, getX(), getY(), width, height, isHoveredOrFocused(), active);
+        uiStyle.drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
 
         Font font = Minecraft.getInstance().font;
         int textX = getX() + uiStyle.padding();

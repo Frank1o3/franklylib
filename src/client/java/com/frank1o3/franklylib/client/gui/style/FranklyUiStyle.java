@@ -11,20 +11,28 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  */
 @Environment(EnvType.CLIENT)
 public record FranklyUiStyle(int background, int hoverBackground, int disabledBackground,
-        int borderColor, int textColor, int disabledTextColor, int accentColor,
+        int borderColor, int textColor, int disabledTextColor, int accentColor, int selectedBackground,
         int padding, BorderType borderType, int borderRadius, int borderWidth,
         int zIndex) {
 
     public FranklyUiStyle(int background, int hoverBackground, int disabledBackground,
             int borderColor, int textColor, int disabledTextColor, int accentColor,
+            int padding, BorderType borderType, int borderRadius, int borderWidth, int zIndex) {
+        this(background, hoverBackground, disabledBackground, borderColor, textColor, disabledTextColor, accentColor,
+                selectedBackground(accentColor), padding, borderType, borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle(int background, int hoverBackground, int disabledBackground,
+            int borderColor, int textColor, int disabledTextColor, int accentColor,
             int padding, BorderType borderType, int borderRadius, int borderWidth) {
         this(background, hoverBackground, disabledBackground, borderColor, textColor, disabledTextColor, accentColor,
-                padding, borderType, borderRadius, borderWidth, 0);
+                selectedBackground(accentColor), padding, borderType, borderRadius, borderWidth, 0);
     }
 
     public static final FranklyUiStyle DEFAULT = new FranklyUiStyle(
             0x54444444, 0x54666666, 0x54222222, 0xFFBBBBBB,
-            0xFFFFFFFF, 0xFF666666, 0xFF66CC66, 2, BorderType.SQUARE, 0, 1, 0);
+            0xFFFFFFFF, 0xFF666666, 0xFF66CC66, selectedBackground(0xFF66CC66),
+            2, BorderType.SQUARE, 0, 1, 0);
 
     public enum BorderType { NONE, SQUARE, ROUNDED }
 
@@ -40,14 +48,16 @@ public record FranklyUiStyle(int background, int hoverBackground, int disabledBa
     public FranklyUiStyle withAlpha(float alpha) {
         return new FranklyUiStyle(applyAlpha(background, alpha), applyAlpha(hoverBackground, alpha),
                 applyAlpha(disabledBackground, alpha), applyAlpha(borderColor, alpha), applyAlpha(textColor, alpha),
-                applyAlpha(disabledTextColor, alpha), applyAlpha(accentColor, alpha), padding, borderType,
+                applyAlpha(disabledTextColor, alpha), applyAlpha(accentColor, alpha),
+                applyAlpha(selectedBackground, alpha), padding, borderType,
                 borderRadius, borderWidth, zIndex);
     }
 
     /** Returns a copy of this style with the given z-index. */
     public FranklyUiStyle withZIndex(int zIndex) {
         return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
-                disabledTextColor, accentColor, padding, borderType, borderRadius, borderWidth, zIndex);
+                disabledTextColor, accentColor, selectedBackground, padding, borderType, borderRadius, borderWidth,
+                zIndex);
     }
 
     /** Draws a fill and optional border using only vanilla GUI primitives. */
@@ -102,5 +112,9 @@ public record FranklyUiStyle(int background, int hoverBackground, int disabledBa
     private static int applyAlpha(int color, float alpha) {
         int base = color >>> 24;
         return (Math.round(base * Math.clamp(alpha, 0f, 1f)) << 24) | (color & 0x00FFFFFF);
+    }
+
+    private static int selectedBackground(int accentColor) {
+        return (0x88 << 24) | (accentColor & 0x00FFFFFF);
     }
 }

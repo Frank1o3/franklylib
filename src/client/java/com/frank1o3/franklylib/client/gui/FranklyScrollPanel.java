@@ -34,7 +34,7 @@ import java.util.List;
  * </p>
  */
 @Environment(EnvType.CLIENT)
-public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAware {
+public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAware, FranklyHoverContainer {
     private static final int COLOR_BG = 0x33_000000;
     private static final int SCROLLBAR_TRACK = 0x33_000000;
     private static final int SCROLLBAR_THUMB = 0x88_AAAAAA;
@@ -112,6 +112,24 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     }
 
     @Override
+    public boolean containsHoverTarget(Object widget, double mouseX, double mouseY) {
+        if (!isMouseOver(mouseX, mouseY)) {
+            return false;
+        }
+        if (widget == this) {
+            return true;
+        }
+        for (int i = children.size() - 1; i >= 0; i--) {
+            AbstractWidget child = children.get(i).widget;
+            if (child.visible && child.active && isVisible(child) && child.isMouseOver(mouseX, mouseY)) {
+                return child == widget || child instanceof FranklyHoverContainer container
+                        && container.containsHoverTarget(widget, mouseX, mouseY);
+            }
+        }
+        return false;
+    }
+
+    @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         layoutChildren();
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
@@ -146,7 +164,8 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        for (Entry entry : children) {
+        for (int i = children.size() - 1; i >= 0; i--) {
+            Entry entry = children.get(i);
             AbstractWidget widget = entry.widget;
             if (isVisible(widget) && widget.isMouseOver(event.x(), event.y())) {
                 focused = widget;
@@ -173,7 +192,7 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (!isMouseOver(mouseX, mouseY) || maxScroll() == 0) {
+        if (!isMouseOver(mouseX, mouseY) || !FranklyInputPriority.hasPriority(this) || maxScroll() == 0) {
             return false;
         }
         scrollAmount -= vertical * SCROLL_SPEED;

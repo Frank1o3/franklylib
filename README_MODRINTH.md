@@ -25,7 +25,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation "com.frank1o3.franklylib:franklylib:1.2.10"
+    modImplementation "com.frank1o3.franklylib:franklylib:1.2.11"
 }
 ```
 

@@ -19,7 +19,8 @@ the style ID, so `assets/example/ui_styles/menu/primary.json` is `example:menu/p
     "border": "#FF3A3A5E",
     "text": "#FFFFFFFF",
     "disabled_text": "#FF888899",
-    "accent": "#FF7A9CFF"
+    "accent": "#FF7A9CFF",
+    "selected_background": "#887A9CFF"
   }
 }
 ```
@@ -27,6 +28,8 @@ the style ID, so `assets/example/ui_styles/menu/primary.json` is `example:menu/p
 All colors accept `#RRGGBB`, `#AARRGGBB`, or an integer ARGB value. Omitting a property
 uses the library default. `border.type` is `square`, `rounded`, or `none`; `radius` and
 `width` are pixels.
+`colors.selected_background` controls the selected row color in dropdown lists; when
+omitted, FranklyLib derives a translucent version of the accent color.
 
 `FranklyButton`, `FranklySlider`, `FranklyCheckbox`, `FranklyTextBox`,
 `FranklyNumberInput`, `FranklyDropdown`, and `FranklyTabBar` expose `.style(...)`. A `BaseFranklyScreen` subclass can call
@@ -39,7 +42,8 @@ styles. Resource packs can replace any of these by supplying the same style ID.
 Widgets and styles also support `z_index` (or `zIndex`) as an integer. Higher values
 draw later and receive pointer input first; ordinary widgets default to `0`. Open
 dropdown popups temporarily use their base z-index plus one. `BaseFranklyScreen`
-sorts widgets consistently for drawing and input.
+routes hover state and input to the topmost hovered widget so covered widgets do not
+animate or consume pointer actions.
 
 Sliders can opt into a translatable tooltip with `.tooltip(Component.translatable("key"))`.
 `BaseFranklyScreen` draws the tooltip for the topmost hovered widget after its controls,
