@@ -260,7 +260,7 @@ jobs:
           loaders: fabric
           game-versions: ${{ needs.build.outputs.game_version }}
           files: ${{ steps.jar.outputs.jar }}
-          environment: client_only
+          environment: client_or_server_prefers_both
           dependencies: |-
             [{
               "project_id": "P7dR8mSH",
