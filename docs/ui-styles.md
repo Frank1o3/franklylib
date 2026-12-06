@@ -33,8 +33,18 @@ uses the library default. `border.type` is `square`, `rounded`, or `none`; `radi
 `setUiStyle(...)` from its constructor. `FranklyScrollPanel.create(...).style(...)`,
 `FranklyEntityPreviewWidget.builder().style(...)`, and the five-argument
 `FranklyTooltipUtils.drawTooltip(..., style)` cover the remaining built-in UI pieces.
-FranklyLib ships `franklylib:default` and
-`franklylib:rounded` examples/default styles.
+FranklyLib ships `franklylib:default`, `franklylib:rounded`, and `franklylib:tooltip`
+styles. Resource packs can replace any of these by supplying the same style ID.
+
+Widgets and styles also support `z_index` (or `zIndex`) as an integer. Higher values
+draw later and receive pointer input first; ordinary widgets default to `0`. Open
+dropdown popups temporarily use their base z-index plus one. `BaseFranklyScreen`
+sorts widgets consistently for drawing and input.
+
+Sliders can opt into a translatable tooltip with `.tooltip(Component.translatable("key"))`.
+`BaseFranklyScreen` draws the tooltip for the topmost hovered widget after its controls,
+so it stays above dropdowns and other widgets. The default tooltip uses
+`franklylib:tooltip`, which resource packs can replace like any other UI style.
 
 To place style files elsewhere below assets, call
 `FranklyUiStyles.setResourceDirectory("my_mod/ui_styles")` in client initialisation

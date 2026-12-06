@@ -1,0 +1,13 @@
+{
+  "padding": 4,
+  "border": { "type": "rounded", "radius": 4, "width": 1 },
+  "colors": {
+    "background": "#F0222233",
+    "hover_background": "#F0222233",
+    "disabled_background": "#F0222233",
+    "border": "#FF9999AA",
+    "text": "#FFFFFFFF",
+    "disabled_text": "#FFFFFFFF",
+    "accent": "#FFFFFFFF"
+  }
+}

@@ -131,9 +131,9 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
 
     @Override
     public int getZIndex() {
-        // When expanded or animating, pop up into the overlay layer (+1000) so the dropdown list draws on top
+        // The open list is one stacking level above its closed control; item text is drawn after each row background.
         if (expanded || expansionProgress > 0.001f) {
-            return zIndex + 1000;
+            return zIndex + 1;
         }
         return zIndex;
     }

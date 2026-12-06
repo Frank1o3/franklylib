@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
@@ -56,7 +57,7 @@ import java.util.function.Function;
  * }</pre>
  */
 @Environment(EnvType.CLIENT)
-public final class FranklySlider extends AbstractWidget implements FranklyDepthAware {
+public final class FranklySlider extends AbstractWidget implements FranklyDepthAware, FranklyTooltipSource {
 
     // -------------------------------------------------------------------------
     // Visual constants
@@ -99,6 +100,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     private final Consumer<Double> onValueCommitted;
     private final @Nullable Identifier animation;
     private final @Nullable Identifier style;
+    private final @Nullable Component tooltip;
 
     // -------------------------------------------------------------------------
     // Mutable state
@@ -137,6 +139,10 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         };
         this.animation = b.animation;
         this.style = b.style;
+        this.tooltip = b.tooltip;
+        if (tooltip != null) {
+            setTooltip(Tooltip.create(tooltip));
+        }
         this.zIndex = b.zIndex != null ? b.zIndex
                 : (b.style != null ? FranklyUiStyles.resolve(b.style, FranklyUiStyle.DEFAULT).zIndex() : 0);
 
@@ -156,6 +162,16 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     @Override
     public void setZIndex(int zIndex) {
         this.zIndex = zIndex;
+    }
+
+    @Override
+    public @Nullable Component getFranklyTooltip() {
+        return tooltip;
+    }
+
+    @Override
+    public boolean isFranklyTooltipHovered(double mouseX, double mouseY) {
+        return tooltip != null && visible && active && isMouseOver(mouseX, mouseY);
     }
 
     // =========================================================================
@@ -449,6 +465,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
 
         private @Nullable Identifier animation;
         private @Nullable Identifier style;
+        private @Nullable Component tooltip;
 
         private Component label;
         private Function<Double, Component> formatter;
@@ -512,6 +529,12 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
          */
         public Builder label(Component label) {
             this.label = label;
+            return this;
+        }
+
+        /** Sets optional tooltip text, typically a translatable component. */
+        public Builder tooltip(@Nullable Component tooltip) {
+            this.tooltip = tooltip;
             return this;
         }
 

@@ -2,14 +2,17 @@ package com.frank1o3.franklylib.client.gui;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import com.frank1o3.franklylib.client.gui.style.FranklyUiStyle;
 import com.frank1o3.franklylib.client.gui.style.FranklyUiStyles;
 import com.frank1o3.franklylib.client.mixin.accessors.ScreenAccessor;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import org.jetbrains.annotations.Nullable;
 
@@ -105,6 +108,21 @@ public abstract class BaseFranklyScreen extends Screen {
         sorted.sort(Comparator.comparingInt(FranklyDepthAware::getZIndex));
         for (Renderable renderable : sorted) {
             renderable.extractRenderState(graphics, mouseX, mouseY, delta);
+        }
+
+        // Draw only the tooltip belonging to the topmost hovered widget.
+        for (int i = sorted.size() - 1; i >= 0; i--) {
+            Renderable renderable = sorted.get(i);
+            if (renderable instanceof AbstractWidget widget && widget.isMouseOver(mouseX, mouseY)) {
+                if (renderable instanceof FranklyTooltipSource source
+                        && source.isFranklyTooltipHovered(mouseX, mouseY)
+                        && source.getFranklyTooltip() != null) {
+                    Font font = Minecraft.getInstance().font;
+                    FranklyTooltipUtils.drawTooltip(graphics, font, mouseX + 8, mouseY + 8,
+                            source.getFranklyTooltip());
+                }
+                break;
+            }
         }
     }
 
