@@ -30,6 +30,26 @@ public record Mesh(MeshVertex[] vertices, int[] indices) {
         return indices.clone();
     }
 
+    /** Number of vertices without copying the backing array. */
+    public int vertexCount() {
+        return vertices.length;
+    }
+
+    /** Reads one immutable vertex without copying the backing array. */
+    public MeshVertex vertex(int index) {
+        return vertices[index];
+    }
+
+    /** Number of triangle-list indices without copying the backing array. */
+    public int indexCount() {
+        return indices.length;
+    }
+
+    /** Reads one index without copying the backing array. */
+    public int index(int index) {
+        return indices[index];
+    }
+
     public static Mesh of(MeshVertex[] vertices, int[] indices) {
         return new Mesh(vertices, indices);
     }

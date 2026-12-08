@@ -53,22 +53,21 @@ public record CustomGeometryRenderCommand(
         if (mesh == null) {
             return;
         }
-        MeshVertex[] vertices = mesh.vertices();
-        int[] indices = mesh.indices();
-        if (indices.length == 0 || vertices.length == 0) {
+        int indexCount = mesh.indexCount();
+        if (indexCount == 0 || mesh.vertexCount() == 0) {
             return;
         }
 
         Matrix4f matrix4f = pose.pose();
         Matrix3f matrix3f = pose.normal();
 
-        for (int i = 0; i < indices.length; i += 3) {
-            int i0 = indices[i];
-            int i1 = indices[i + 1];
-            int i2 = indices[i + 2];
-            MeshVertex a = vertices[i0];
-            MeshVertex b = vertices[i1];
-            MeshVertex c = vertices[i2];
+        for (int i = 0; i < indexCount; i += 3) {
+            int i0 = mesh.index(i);
+            int i1 = mesh.index(i + 1);
+            int i2 = mesh.index(i + 2);
+            MeshVertex a = mesh.vertex(i0);
+            MeshVertex b = mesh.vertex(i1);
+            MeshVertex c = mesh.vertex(i2);
             Vec3 pa = deformedPositions[i0];
             Vec3 pb = deformedPositions[i1];
             Vec3 pc = deformedPositions[i2];
@@ -76,12 +75,23 @@ public record CustomGeometryRenderCommand(
                 continue;
             }
 
-            Vec3 ab = pb.subtract(pa);
-            Vec3 ac = pc.subtract(pa);
-            Vec3 faceNormal = ab.cross(ac).normalize();
-            float defNx = matrix3f.m00() * faceNormal.x() + matrix3f.m10() * faceNormal.y() + matrix3f.m20() * faceNormal.z();
-            float defNy = matrix3f.m01() * faceNormal.x() + matrix3f.m11() * faceNormal.y() + matrix3f.m21() * faceNormal.z();
-            float defNz = matrix3f.m02() * faceNormal.x() + matrix3f.m12() * faceNormal.y() + matrix3f.m22() * faceNormal.z();
+            float abx = pb.x() - pa.x(), aby = pb.y() - pa.y(), abz = pb.z() - pa.z();
+            float acx = pc.x() - pa.x(), acy = pc.y() - pa.y(), acz = pc.z() - pa.z();
+            float faceNx = aby * acz - abz * acy;
+            float faceNy = abz * acx - abx * acz;
+            float faceNz = abx * acy - aby * acx;
+            float faceLengthSquared = faceNx * faceNx + faceNy * faceNy + faceNz * faceNz;
+            if (faceLengthSquared > 0.0f) {
+                float inverseLength = 1.0f / (float) Math.sqrt(faceLengthSquared);
+                faceNx *= inverseLength;
+                faceNy *= inverseLength;
+                faceNz *= inverseLength;
+            } else {
+                faceNx = faceNy = faceNz = 0.0f;
+            }
+            float defNx = matrix3f.m00() * faceNx + matrix3f.m10() * faceNy + matrix3f.m20() * faceNz;
+            float defNy = matrix3f.m01() * faceNx + matrix3f.m11() * faceNy + matrix3f.m21() * faceNz;
+            float defNz = matrix3f.m02() * faceNx + matrix3f.m12() * faceNy + matrix3f.m22() * faceNz;
 
             float nax = (a.normal() != null && !a.normal().equals(Vec3.ZERO))
                     ? (matrix3f.m00() * a.normal().x() + matrix3f.m10() * a.normal().y() + matrix3f.m20() * a.normal().z())

@@ -24,6 +24,7 @@
 		]
 	},
 	"mixins": [
+		"franklylib.mixins.json",
 		{
 			"config": "franklylib.client.mixins.json",
 			"environment": "client"

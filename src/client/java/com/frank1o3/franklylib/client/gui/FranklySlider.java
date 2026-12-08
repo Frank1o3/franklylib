@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
@@ -140,9 +139,6 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         this.animation = b.animation;
         this.style = b.style;
         this.tooltip = b.tooltip;
-        if (tooltip != null) {
-            setTooltip(Tooltip.create(tooltip));
-        }
         this.zIndex = b.zIndex != null ? b.zIndex
                 : (b.style != null ? FranklyUiStyles.resolve(b.style, FranklyUiStyle.DEFAULT).zIndex() : 0);
 
@@ -345,6 +341,9 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     @Override
     public void updateWidgetNarration(NarrationElementOutput output) {
         output.add(NarratedElementType.TITLE, createNarrationMessage());
+        if (tooltip != null) {
+            output.add(NarratedElementType.HINT, tooltip);
+        }
         if (active) {
             if (isFocused()) {
                 output.add(NarratedElementType.USAGE,

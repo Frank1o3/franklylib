@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "com.frank1o3.franklylib.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"EntityMovementCollisionMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
