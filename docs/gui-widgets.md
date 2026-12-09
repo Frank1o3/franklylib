@@ -50,6 +50,7 @@ FranklySlider slider = FranklySlider.builder()
         .range(0.1, 16.0)
         .step(0.1)
         .initialValue(1.0)
+        .resetValue(1.0)                   // optional: right-click to restore
         .label(Component.literal("Scale"))
         .formatterString(v -> String.format("%.1fx", v))
         .onValueChanged(v -> preview(v))   // fires continuously while dragging
@@ -63,6 +64,7 @@ FranklySlider slider = FranklySlider.builder()
 | `.range(min, max)` | Inclusive value range; `max` must be `> min` |
 | `.step(step)` | Snap increment; `0` or negative disables snapping |
 | `.initialValue(value)` | Value shown on first render |
+| `.resetValue(value)` | Optional right-click reset target; clamped and snapped to the configured range and step |
 | `.label(Component)` | Optional prefix label, `null` shows only the formatted value |
 | `.formatter(Function<Double, Component>)` | Custom value → label formatting |
 | `.formatterString(Function<Double, String>)` | Convenience overload returning a plain string |

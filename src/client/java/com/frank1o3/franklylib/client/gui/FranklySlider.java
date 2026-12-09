@@ -93,6 +93,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     private final double min;
     private final double max;
     private final double step;
+    private final @Nullable Double resetValue;
     private final Component label;
     private final Function<Double, Component> formatter;
     private final Consumer<Double> onValueChanged;
@@ -112,6 +113,9 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
      */
     private double normalized;
 
+    /** True while the configured right-click reset press is being released. */
+    private boolean resetClick;
+
     /**
      * True when a user interaction changed the snapped value and that change
      * has not yet been committed. This prevents no-op releases and Enter presses
@@ -129,6 +133,8 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         this.min = b.min;
         this.max = b.max;
         this.step = b.step;
+        this.resetValue = b.resetValue == null ? null
+                : snapToStep(Mth.clamp(b.resetValue, b.min, b.max));
         this.label = b.label;
         this.formatter = b.formatter != null ? b.formatter
                 : v -> Component.literal(String.format("%.2f", v));
@@ -264,16 +270,24 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 1 && resetValue != null) {
+            resetClick = true;
+            applyNormAndNotify(toNormalized(resetValue));
+            commit();
+            return;
+        }
         applyMouseX(event.x());
     }
 
     @Override
     protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+        if (resetClick) return;
         applyMouseX(event.x());
     }
 
     @Override
     public void onRelease(MouseButtonEvent event) {
+        resetClick = false;
         commit();
     }
 
@@ -462,6 +476,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         private double max = 1.0;
         private double step = 0.01;
         private double initialValue = 0.0;
+        private @Nullable Double resetValue;
 
         private @Nullable Identifier animation;
         private @Nullable Identifier style;
@@ -520,6 +535,15 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         /** Sets the value shown when the slider is first rendered. */
         public Builder initialValue(double initialValue) {
             this.initialValue = initialValue;
+            return this;
+        }
+
+        /**
+         * Sets an optional value restored by right-clicking the slider. The value
+         * is clamped and snapped to the configured range and step.
+         */
+        public Builder resetValue(double resetValue) {
+            this.resetValue = resetValue;
             return this;
         }
 

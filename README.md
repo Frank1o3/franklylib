@@ -33,7 +33,7 @@ The Maven workflow publishes after a successful build on the default branch; it 
 
 ## APIs
 
-- **GUI widgets:** buttons, sliders, dropdowns, text and number inputs, checkboxes, tab bars, scroll panels, and entity previews. See the [widget guide](https://github.com/Frank1o3/franklylib/blob/main/docs/gui-widgets.md).
+- **GUI widgets:** buttons, sliders with configurable right-click reset values, dropdowns, text and number inputs, checkboxes, tab bars, scroll panels, and entity previews. See the [widget guide](https://github.com/Frank1o3/franklylib/blob/main/docs/gui-widgets.md).
 - **Meshes:** primitive and custom triangle meshes, vertex deformation, and rendering helpers. See the [mesh guide](https://github.com/Frank1o3/franklylib/blob/main/docs/mesh-api.md).
 - **Configuration:** annotated Java objects stored as JSON, with validation, autosaving, nested groups, and reload detection. See the [config guide](https://github.com/Frank1o3/franklylib/blob/main/docs/config-engine.md).
 - **UI styles and animations:** optional JSON assets that can be overridden by resource packs. See the [style guide](https://github.com/Frank1o3/franklylib/blob/main/docs/ui-styles.md) and [animation guide](https://github.com/Frank1o3/franklylib/blob/main/docs/ui-animations.md).

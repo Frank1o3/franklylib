@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "com.frank1o3.franklylib.mixin",
+	"plugin": "com.frank1o3.franklylib.mixin.FranklyLibMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [],
 	"injectors": {
