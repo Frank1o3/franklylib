@@ -118,7 +118,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
         this.zIndex = b.zIndex != null ? b.zIndex
                 : (b.style != null ? FranklyUiStyles.resolve(b.style, FranklyUiStyle.DEFAULT).zIndex() : 0);
 
-        this.value = Mth.clamp(b.initialValue, minValue, maxValue);
+        this.value = Math.clamp(b.initialValue, minValue, maxValue);
         this.editingText = null;
         this.cursorPos = 0;
         this.hasUncommittedChange = false;
@@ -146,7 +146,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
     }
 
     public void setValue(double newValue) {
-        double clamped = Mth.clamp(snapToStep(newValue), minValue, maxValue);
+        double clamped = Math.clamp(snapToStep(newValue), minValue, maxValue);
         if (Double.compare(this.value, clamped) != 0) {
             this.value = clamped;
             hasUncommittedChange = true;
@@ -177,7 +177,9 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
     // -------------------------------------------------------------------------
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = FranklyGuiUtils.mouseX();
+        int mouseY = FranklyGuiUtils.mouseY();
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         boolean pointerPriority = FranklyInputPriority.isHovered(this, isHovered());
         Font font = Minecraft.getInstance().font;
@@ -442,7 +444,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
                 return;
             double parsed = Double.parseDouble(editingText);
             double snapped = snapToStep(parsed);
-            double clamped = Mth.clamp(snapped, minValue, maxValue);
+            double clamped = Math.clamp(snapped, minValue, maxValue);
             if (Double.compare(clamped, value) != 0) {
                 value = clamped;
                 hasUncommittedChange = true;
@@ -460,7 +462,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
 
     private void adjustBy(double delta) {
         double newVal = snapToStep(value + delta);
-        double clamped = Mth.clamp(newVal, minValue, maxValue);
+        double clamped = Math.clamp(newVal, minValue, maxValue);
         if (Double.compare(clamped, value) != 0) {
             value = clamped;
             hasUncommittedChange = true;
@@ -477,7 +479,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
             try {
                 double parsed = Double.parseDouble(editingText);
                 double snapped = snapToStep(parsed);
-                double clamped = Mth.clamp(snapped, minValue, maxValue);
+                double clamped = Math.clamp(snapped, minValue, maxValue);
                 if (Double.compare(clamped, value) != 0) {
                     value = clamped;
                     hasUncommittedChange = true;

@@ -31,7 +31,7 @@ uses the library default. `border.type` is `square`, `rounded`, or `none`; `radi
 `colors.selected_background` controls the selected row color in dropdown lists; when
 omitted, FranklyLib derives a translucent version of the accent color.
 
-`FranklyButton`, `FranklySlider`, `FranklyCheckbox`, `FranklyTextBox`,
+`FranklyButton`, `FranklySlider`, `FranklyCheckbox`, `FranklyTextBox`, `FranklyInputBox`,
 `FranklyNumberInput`, `FranklyDropdown`, and `FranklyTabBar` expose `.style(...)`. A `BaseFranklyScreen` subclass can call
 `setUiStyle(...)` from its constructor. `FranklyScrollPanel.create(...).style(...)`,
 `FranklyEntityPreviewWidget.builder().style(...)`, and the five-argument

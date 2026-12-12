@@ -68,7 +68,10 @@ public abstract class BaseFranklyScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = FranklyGuiUtils.mouseX();
+        int mouseY = FranklyGuiUtils.mouseY();
+        float delta = FranklyGuiUtils.partialTick();
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(PANEL_COLOR, PANEL_COLOR, PANEL_COLOR, BORDER_COLOR, TITLE_COLOR, TITLE_COLOR,
                         TITLE_COLOR, 8, FranklyUiStyle.BorderType.SQUARE, 0, 1));
@@ -98,7 +101,7 @@ public abstract class BaseFranklyScreen extends Screen {
             renderables = ((ScreenAccessor) this).getRenderables();
         } catch (Throwable t) {
             FranklyInputPriority.update(this, null, mouseX, mouseY);
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            super.extractRenderState(graphics);
             return;
         }
 
@@ -112,7 +115,7 @@ public abstract class BaseFranklyScreen extends Screen {
         AbstractWidget pointerTarget = null;
         for (int i = sorted.size() - 1; i >= 0; i--) {
             if (sorted.get(i) instanceof AbstractWidget widget
-                    && widget.visible && widget.active && widget.isMouseOver(mouseX, mouseY)) {
+                    && widget.isVisible() && widget.active && widget.isMouseOver(mouseX, mouseY)) {
                 pointerTarget = widget;
                 break;
             }
@@ -120,7 +123,7 @@ public abstract class BaseFranklyScreen extends Screen {
         FranklyInputPriority.update(this, pointerTarget, mouseX, mouseY);
 
         for (Renderable renderable : sorted) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, delta);
+            renderable.extractRenderState(graphics);
         }
 
         // Draw only the tooltip belonging to the topmost hovered widget.

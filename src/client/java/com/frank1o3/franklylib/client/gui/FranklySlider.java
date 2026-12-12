@@ -134,7 +134,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         this.max = b.max;
         this.step = b.step;
         this.resetValue = b.resetValue == null ? null
-                : snapToStep(Mth.clamp(b.resetValue, b.min, b.max));
+                : snapToStep(Math.clamp(b.resetValue, b.min, b.max));
         this.label = b.label;
         this.formatter = b.formatter != null ? b.formatter
                 : v -> Component.literal(String.format("%.2f", v));
@@ -149,7 +149,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
                 : (b.style != null ? FranklyUiStyles.resolve(b.style, FranklyUiStyle.DEFAULT).zIndex() : 0);
 
         // Set initial normalised position (clamped + snapped).
-        setNormalized(toNormalized(snapToStep(Mth.clamp(b.initialValue, min, max))));
+        setNormalized(toNormalized(snapToStep(Math.clamp(b.initialValue, min, max))));
         // Synchronise the widget message so narration works from the start.
         refreshMessage();
     }
@@ -201,7 +201,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
      * The value is clamped and snapped automatically.
      */
     public void setValue(double value) {
-        setNormalized(toNormalized(snapToStep(Mth.clamp(value, min, max))));
+        setNormalized(toNormalized(snapToStep(Math.clamp(value, min, max))));
         refreshMessage();
     }
 
@@ -217,7 +217,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
      * The underlying logical value is snapped to the step grid.
      */
     public void setNormalized(double norm) {
-        double clamped = Mth.clamp(norm, 0.0, 1.0);
+        double clamped = Math.clamp(norm, 0.0, 1.0);
         this.normalized = toNormalized(snapToStep(toLogical(clamped)));
     }
 
@@ -226,7 +226,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     // =========================================================================
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!visible) {
             return;
         }
@@ -269,8 +269,19 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     // =========================================================================
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.isRightMouse() && resetValue != null) {
+            resetClick = true;
+            applyNormAndNotify(toNormalized(resetValue));
+            commit();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 1 && resetValue != null) {
+        if (event.isRightMouse() && resetValue != null) {
             resetClick = true;
             applyNormAndNotify(toNormalized(resetValue));
             commit();
@@ -447,15 +458,15 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
 
     private double toNormalized(double logical) {
         double range = max - min;
-        return range == 0.0 ? 0.0 : Mth.clamp((logical - min) / range, 0.0, 1.0);
+        return range == 0.0 ? 0.0 : Math.clamp((logical - min) / range, 0.0, 1.0);
     }
 
     private double snapToStep(double value) {
         if (step <= 0.0) {
-            return Mth.clamp(value, min, max);
+            return Math.clamp(value, min, max);
         }
         double steps = Math.round((value - min) / step);
-        return Mth.clamp(min + steps * step, min, max);
+        return Math.clamp(min + steps * step, min, max);
     }
 
     // =========================================================================

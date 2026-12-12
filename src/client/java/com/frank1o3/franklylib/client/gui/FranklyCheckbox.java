@@ -64,7 +64,7 @@ public class FranklyCheckbox extends AbstractWidget implements FranklyDepthAware
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG_HOVER, COLOR_BG_DISABLED, COLOR_BORDER, COLOR_TEXT,

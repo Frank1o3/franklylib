@@ -4,7 +4,6 @@
 	"plugin": "com.frank1o3.franklylib.mixin.FranklyLibMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"accessors.InventoryScreenAccessor",
 		"accessors.ScreenAccessor"
 	],
 	"injectors": {

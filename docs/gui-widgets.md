@@ -110,11 +110,33 @@ FranklyDropdown<GameMode> dropdown = FranklyDropdown.<GameMode>builder()
 
 ## FranklyTextBox
 
-Single-line text input with a blinking caret and horizontal scroll when content
-overflows the field.
+Static, single-line text display inside a FranklyLib-styled box.
 
 ```java
 FranklyTextBox textBox = FranklyTextBox.builder()
+        .bounds(x, y, 120, 20)
+        .text(Component.translatable("option.example"))
+        .build();
+```
+
+| Builder method | Description |
+| --- | --- |
+| `.bounds(x, y, width, height)` | Position and size |
+| `.text(Component)` / `.message(Component)` | Text displayed in the box |
+| `.style(Identifier)` | Optional FranklyLib UI style |
+| `.zIndex(int)` | Optional drawing and input priority |
+
+Use `FranklyInputBox` for editable text fields.
+
+---
+
+## FranklyInputBox
+
+Editable text field with keyboard, mouse cursor placement, filtering, submit
+callbacks, IME support, and horizontal text scrolling.
+
+```java
+FranklyInputBox inputBox = FranklyInputBox.builder()
         .bounds(x, y, 120, 20)
         .initialValue("")
         .filter(s -> s.chars().allMatch(Character::isDigit))
@@ -128,13 +150,12 @@ FranklyTextBox textBox = FranklyTextBox.builder()
 | --- | --- |
 | `.bounds(x, y, width, height)` | Position and size |
 | `.initialValue(String)` | Starting text |
-| `.filter(Predicate<String>)` | Rejects keystrokes that would produce a non-matching value |
+| `.filter(Predicate<String>)` | Rejects values that do not match |
 | `.maxLength(int)` | Maximum character count; `-1` (default) disables the limit |
-| `.onChanged(Consumer<String>)` | Called on every accepted keystroke |
+| `.onChanged(Consumer<String>)` | Called on every accepted change |
 | `.onSubmit(Consumer<String>)` | Called on Enter |
-
-Accepts printable ASCII (`0x20`–`0x7E`); Backspace, Enter, and Left/Right arrow keys
-are handled for editing and cursor movement.
+| `.style(Identifier)` | Optional FranklyLib UI style |
+| `.zIndex(int)` | Optional drawing and input priority |
 
 ---
 
@@ -276,9 +297,8 @@ custom screens:
   current scale** (unlike vanilla's inventory preview, which normalizes scale back to
   1.0).
 
-`drawScaledEntityPreview` depends on FranklyLib's own
-`InventoryScreenAccessor` mixin, which is bundled and registered automatically — no
-extra setup needed in your mod.
+`drawScaledEntityPreview` uses the entity render dispatcher directly, so no
+extra setup is needed in your mod.
 
 ---
 

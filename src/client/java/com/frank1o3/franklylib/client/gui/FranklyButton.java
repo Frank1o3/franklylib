@@ -63,7 +63,7 @@ public class FranklyButton extends Button implements FranklyDepthAware {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,

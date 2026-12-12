@@ -100,7 +100,7 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     }
 
     private void layoutChildren() {
-        scrollAmount = Mth.clamp(scrollAmount, 0, maxScroll());
+        scrollAmount = Math.clamp(scrollAmount, 0, maxScroll());
         for (Entry entry : children) {
             entry.widget.setX(getX());
             entry.widget.setY(getY() + entry.offsetY - (int) scrollAmount);
@@ -121,7 +121,7 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
         }
         for (int i = children.size() - 1; i >= 0; i--) {
             AbstractWidget child = children.get(i).widget;
-            if (child.visible && child.active && isVisible(child) && child.isMouseOver(mouseX, mouseY)) {
+            if (child.isVisible() && child.active && isVisible(child) && child.isMouseOver(mouseX, mouseY)) {
                 return child == widget || child instanceof FranklyHoverContainer container
                         && container.containsHoverTarget(widget, mouseX, mouseY);
             }
@@ -130,7 +130,9 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = FranklyGuiUtils.mouseX();
+        int mouseY = FranklyGuiUtils.mouseY();
         layoutChildren();
         FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG, COLOR_BG, 0, 0xFFFFFFFF, 0xFFFFFFFF,
@@ -140,7 +142,7 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
         graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
         for (Entry entry : children) {
             if (isVisible(entry.widget)) {
-                entry.widget.extractRenderState(graphics, mouseX, mouseY, delta);
+                entry.widget.extractRenderState(graphics);
             }
         }
         graphics.disableScissor();

@@ -2,6 +2,7 @@ package com.frank1o3.franklylib.client.gui;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -18,8 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import com.frank1o3.franklylib.client.mixin.accessors.InventoryScreenAccessor;
-
 /**
  * Shared drawing helpers for Proportionality's client-side screens.
  *
@@ -35,6 +34,23 @@ public final class FranklyGuiUtils {
 
     private FranklyGuiUtils() {
         throw new UnsupportedOperationException("Utility class");
+    }
+
+    /** Returns the current mouse X coordinate in GUI-scaled screen pixels. */
+    public static int mouseX() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+    }
+
+    /** Returns the current mouse Y coordinate in GUI-scaled screen pixels. */
+    public static int mouseY() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+    }
+
+    /** Returns the current game-time partial tick for drawing interpolated UI content. */
+    public static float partialTick() {
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     public enum Justify {
@@ -111,7 +127,9 @@ public final class FranklyGuiUtils {
         Quaternionf pitchRotation = new Quaternionf().rotateX(pitch * 20.0F * (float) (Math.PI / 180.0));
         rotation.mul(pitchRotation);
 
-        EntityRenderState state = InventoryScreenAccessor.invokeExtractRenderState(entity);
+        Minecraft minecraft = Minecraft.getInstance();
+        EntityRenderState state = minecraft.getEntityRenderDispatcher().extractEntity(entity,
+                minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         if (state instanceof LivingEntityRenderState living) {
             living.bodyRot = 180.0F + yaw * 20.0F;
             living.yRot = yaw * 20.0F;

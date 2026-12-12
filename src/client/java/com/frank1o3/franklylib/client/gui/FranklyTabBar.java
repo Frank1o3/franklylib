@@ -69,7 +69,9 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = FranklyGuiUtils.mouseX();
+        int mouseY = FranklyGuiUtils.mouseY();
         boolean pointerPriority = FranklyInputPriority.isHovered(this, isHovered());
         int segmentWidth = tabs.isEmpty() ? width : width / tabs.size();
         Font font = Minecraft.getInstance().font;

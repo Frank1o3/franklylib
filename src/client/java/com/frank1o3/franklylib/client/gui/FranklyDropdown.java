@@ -67,7 +67,9 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = FranklyGuiUtils.mouseX();
+        int mouseY = FranklyGuiUtils.mouseY();
         updateExpansion();
         boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());

@@ -70,7 +70,9 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = FranklyGuiUtils.mouseX();
+        int mouseY = FranklyGuiUtils.mouseY();
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         LivingEntity entity = entitySupplier.get();
         FranklyUiStyles.resolve(style, new FranklyUiStyle(0x33000000, 0x33000000, 0x33000000, 0,
@@ -88,8 +90,8 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
         // can't be dragged fully outside its own bounds.
         int maxPanX = (int) (width * MAX_PAN_FRACTION);
         int maxPanY = (int) (height * MAX_PAN_FRACTION);
-        int offsetX = (int) Mth.clamp(panX, -maxPanX, maxPanX);
-        int offsetY = (int) Mth.clamp(panY, -maxPanY, maxPanY);
+        int offsetX = (int) Math.clamp(panX, -maxPanX, maxPanX);
+        int offsetY = (int) Math.clamp(panY, -maxPanY, maxPanY);
 
         int x1 = getX() + offsetX;
         int y1 = getY() + offsetY;
@@ -140,7 +142,7 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
         if (!active || !FranklyInputPriority.isHovered(this, isHovered())) {
             return false;
         }
-        zoom = Mth.clamp(zoom + (float) vertical * ZOOM_STEP, MIN_ZOOM, MAX_ZOOM);
+        zoom = Math.clamp(zoom + (float) vertical * ZOOM_STEP, MIN_ZOOM, MAX_ZOOM);
         return true;
     }
 
