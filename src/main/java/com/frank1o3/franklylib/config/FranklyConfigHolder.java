@@ -79,6 +79,7 @@ public final class FranklyConfigHolder<T> {
 
     private final AtomicBoolean dirty = new AtomicBoolean(false);
     private final AtomicBoolean saveInProgress = new AtomicBoolean(false);
+    private final AtomicBoolean closed = new AtomicBoolean(false);
     private final Object diskWriteLock = new Object();
     private long saveRevision;
     private final ExecutorService ioExecutor;
@@ -126,6 +127,9 @@ public final class FranklyConfigHolder<T> {
      * which kind of object it's holding.
      */
     public synchronized T update(UnaryOperator<T> updater) {
+        if (closed.get()) {
+            throw new IllegalStateException("Cannot update a closed config holder");
+        }
         current = updater.apply(current);
         dirty.set(true);
         return current;
@@ -150,6 +154,9 @@ public final class FranklyConfigHolder<T> {
 
     /** Writes to disk asynchronously if dirty; no-op otherwise. */
     public synchronized void saveIfDirty() {
+        if (closed.get()) {
+            return;
+        }
         if (!dirty.get() || !saveInProgress.compareAndSet(false, true)) {
             return;
         }
@@ -170,7 +177,7 @@ public final class FranklyConfigHolder<T> {
                     writeJsonToDisk(snapshot);
                 }
                 T saved = current;
-                saveListeners.forEach(listener -> listener.accept(saved));
+                new ArrayList<>(saveListeners).forEach(listener -> listener.accept(saved));
             } finally {
                 saveInProgress.set(false);
                 if (dirty.get()) {
@@ -189,7 +196,7 @@ public final class FranklyConfigHolder<T> {
             writeJsonToDisk(snapshot);
         }
         T saved = current;
-        saveListeners.forEach(listener -> listener.accept(saved));
+        new ArrayList<>(saveListeners).forEach(listener -> listener.accept(saved));
     }
 
     /**
@@ -232,8 +239,16 @@ public final class FranklyConfigHolder<T> {
 
     /** Flushes any pending changes and shuts down the background save thread. Call on mod/server shutdown. */
     public void flushAndClose() {
+        if (!closed.compareAndSet(false, true)) {
+            return;
+        }
         save();
         ioExecutor.shutdown();
+        try {
+            ioExecutor.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public ConfigSchema schema() {
@@ -274,7 +289,7 @@ public final class FranklyConfigHolder<T> {
         } catch (IOException ignored) {
             lastKnownModifiedMillis = -1;
         }
-        reloadListeners.forEach(listener -> listener.accept(reloaded));
+        new ArrayList<>(reloadListeners).forEach(listener -> listener.accept(reloaded));
     }
 
     /**
