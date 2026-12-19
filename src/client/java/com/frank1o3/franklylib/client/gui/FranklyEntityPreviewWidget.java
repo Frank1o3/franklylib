@@ -58,14 +58,17 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
     private boolean orbiting;
 
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private final @Nullable Float lockedScale;
 
     private FranklyEntityPreviewWidget(int x, int y, int width, int height, int previewSize,
-            Supplier<LivingEntity> entitySupplier, @Nullable Identifier style, @Nullable Float lockedScale) {
+            Supplier<LivingEntity> entitySupplier, @Nullable Identifier style, @Nullable String variant,
+            @Nullable Float lockedScale) {
         super(x, y, width, height, Component.empty());
         this.basePreviewSize = previewSize;
         this.entitySupplier = entitySupplier;
         this.style = style;
+        this.variant = variant;
         this.lockedScale = lockedScale;
     }
 
@@ -74,9 +77,13 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
         int mouseX = FranklyGuiUtils.mouseX();
         int mouseY = FranklyGuiUtils.mouseY();
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
+        FranklyUiStyles.ComponentState state = FranklyUiStyles.ComponentState.interactionState(
+                active, hovered, isFocused());
         LivingEntity entity = entitySupplier.get();
-        FranklyUiStyles.resolve(style, new FranklyUiStyle(0x33000000, 0x33000000, 0x33000000, 0,
-                0xFFFFFFFF, 0xFFFFFFFF, 0, 0, FranklyUiStyle.BorderType.NONE, 0, 0))
+        FranklyUiStyles.resolveComponent(style, "entity_preview", variant, state,
+                new FranklyUiStyle(0x33000000, 0x33000000, 0x33000000, 0,
+                        0xFFFFFFFF, 0xFFFFFFFF, 0, 0, FranklyUiStyle.BorderType.NONE, 0, 0))
                 .drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
         if (entity == null) {
             net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
@@ -158,6 +165,7 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
         private int x, y, width = 80, height = 100, previewSize = 30;
         private Supplier<LivingEntity> entitySupplier = () -> null;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Float lockedScale;
 
         public Builder bounds(int x, int y, int width, int height) {
@@ -183,6 +191,14 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
             return this;
         }
 
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Entity preview style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         /**
          * Locks the preview to a fixed scale, independent of the entity's actual
          * current size. 1.0 = the entity's unscaled default; e.g. 1.2 = 20%
@@ -195,7 +211,8 @@ public class FranklyEntityPreviewWidget extends AbstractWidget {
         }
 
         public FranklyEntityPreviewWidget build() {
-            return new FranklyEntityPreviewWidget(x, y, width, height, previewSize, entitySupplier, style, lockedScale);
+            return new FranklyEntityPreviewWidget(x, y, width, height, previewSize, entitySupplier, style,
+                    variant, lockedScale);
         }
     }
 }

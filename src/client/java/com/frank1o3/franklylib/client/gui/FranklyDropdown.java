@@ -32,11 +32,12 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
     private long expansionUpdatedAt = System.nanoTime();
     private final @Nullable Identifier animation;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private int zIndex;
 
     private FranklyDropdown(int x, int y, int width, int height, List<T> options, T current,
             Function<T, Component> labelMapper, Consumer<T> onSelect, @Nullable Identifier style,
-            @Nullable Identifier animation, int zIndex) {
+            @Nullable String variant, @Nullable Identifier animation, int zIndex) {
         super(x, y, width, height, Component.empty());
         this.options = List.copyOf(options);
         this.current = current;
@@ -44,6 +45,7 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
         this.onSelect = onSelect != null ? onSelect : value -> {
         };
         this.style = style;
+        this.variant = variant;
         this.animation = animation;
         this.zIndex = zIndex;
     }
@@ -76,7 +78,13 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
                 hoveredOrFocused, active, getX() + getWidth() / 2f, getY() + getHeight() / 2f);
 
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT);
+        FranklyUiStyles.ComponentState state = !active
+                ? FranklyUiStyles.ComponentState.DISABLED
+                : expanded
+                        ? FranklyUiStyles.ComponentState.EXPANDED
+                        : FranklyUiStyles.ComponentState.interactionState(true, hovered, isFocused());
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "dropdown", variant, state,
+                FranklyUiStyle.DEFAULT);
         uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), getWidth(), getHeight(), hoveredOrFocused, active);
 
         Font font = Minecraft.getInstance().font;
@@ -217,6 +225,7 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
         private @Nullable Function<T, Component> labelMapper;
         private @Nullable Consumer<T> onSelect;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Identifier animation;
         private @Nullable Integer zIndex;
 
@@ -253,6 +262,14 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
             return this;
         }
 
+        public Builder<T> variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Dropdown style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         /** Sets the base z-index depth of this dropdown. */
         public Builder<T> zIndex(int zIndex) {
             this.zIndex = zIndex;
@@ -267,8 +284,10 @@ public class FranklyDropdown<T> extends AbstractWidget implements FranklyDepthAw
 
         public FranklyDropdown<T> build() {
             int resolvedZIndex = this.zIndex != null ? this.zIndex
-                    : (style != null ? FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex() : 0);
-            return new FranklyDropdown<>(x, y, width, height, options, current, labelMapper, onSelect, style, animation, resolvedZIndex);
+                    : FranklyUiStyles.resolveComponent(style, "dropdown", variant,
+                            FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
+            return new FranklyDropdown<>(x, y, width, height, options, current, labelMapper, onSelect,
+                    style, variant, animation, resolvedZIndex);
         }
     }
 }

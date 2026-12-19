@@ -42,6 +42,7 @@ public abstract class BaseFranklyScreen extends Screen {
     protected final int panelWidth;
     protected final int panelHeight;
     private @Nullable Identifier style;
+    private @Nullable String styleVariant;
 
     protected BaseFranklyScreen(Component title, @Nullable Screen parent, int panelWidth, int panelHeight) {
         super(title);
@@ -52,7 +53,16 @@ public abstract class BaseFranklyScreen extends Screen {
 
     /** Applies a resource-pack style to this screen's panel. Call from the subclass constructor. */
     protected final void setUiStyle(@Nullable Identifier style) {
+        setUiStyle(style, null);
+    }
+
+    /** Applies a resource-pack style and optional component variant to this screen's panel. */
+    protected final void setUiStyle(@Nullable Identifier style, @Nullable String variant) {
+        if (variant != null && variant.isBlank()) {
+            throw new IllegalArgumentException("Screen style variant cannot be blank");
+        }
         this.style = style;
+        this.styleVariant = variant;
     }
 
     /**
@@ -72,7 +82,8 @@ public abstract class BaseFranklyScreen extends Screen {
         int mouseX = FranklyGuiUtils.mouseX();
         int mouseY = FranklyGuiUtils.mouseY();
         float delta = FranklyGuiUtils.partialTick();
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "screen", styleVariant,
+                FranklyUiStyles.ComponentState.IDLE,
                 new FranklyUiStyle(PANEL_COLOR, PANEL_COLOR, PANEL_COLOR, BORDER_COLOR, TITLE_COLOR, TITLE_COLOR,
                         TITLE_COLOR, 8, FranklyUiStyle.BorderType.SQUARE, 0, 1));
         graphics.fill(0, 0, width, height, OVERLAY_COLOR);

@@ -28,15 +28,26 @@ public final class FranklyTooltipUtils {
     /** Draws a tooltip using the optional resource-pack style. */
     public static void drawTooltip(GuiGraphicsExtractor graphics, Font font, int x, int y, Component message,
             @Nullable Identifier style) {
+        drawTooltip(graphics, font, x, y, message, style, null);
+    }
+
+    /** Draws a tooltip using an optional resource-pack style and tooltip component variant. */
+    public static void drawTooltip(GuiGraphicsExtractor graphics, Font font, int x, int y, Component message,
+            @Nullable Identifier style, @Nullable String variant) {
         if (message == null || message.getString().isBlank()) {
             return;
+        }
+        if (variant != null && variant.isBlank()) {
+            throw new IllegalArgumentException("Tooltip style variant cannot be blank");
         }
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
         int textMaxWidth = Math.max(1, Math.min(220, screenWidth - 12));
         var lines = font.split(message, textMaxWidth);
         int textWidth = lines.stream().mapToInt(font::width).max().orElse(0);
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style == null ? FranklyLib.id("tooltip") : style,
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(
+                style == null ? FranklyLib.id("tooltip") : style, "tooltip", variant,
+                FranklyUiStyles.ComponentState.IDLE,
                 new FranklyUiStyle(BG, BG, BG, BORDER, TEXT, TEXT, TEXT, 4, FranklyUiStyle.BorderType.SQUARE, 0, 1));
         int width = textWidth + uiStyle.padding() * 2;
         int height = Math.max(1, lines.size()) * font.lineHeight + 6;

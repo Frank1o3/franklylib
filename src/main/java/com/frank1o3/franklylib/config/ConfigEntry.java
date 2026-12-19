@@ -34,4 +34,39 @@ public @interface ConfigEntry {
 
     /** Optional human-readable description, surfaced to tools like a Mod Menu screen. */
     String comment() default "";
+
+    /** Translation key for the entry's display name; defaults to its JSON id. */
+    String displayName() default "";
+
+    /** Translation key for a longer description. */
+    String description() default "";
+
+    /** Optional category and subcategory used to group generated controls. */
+    String category() default "";
+
+    String subcategory() default "";
+
+    /** Sort order within the category; lower values appear first. */
+    int order() default 0;
+
+    /** Preferred widget-provider id, or empty to select by type. */
+    String widget() default "";
+
+    /** Translation key for a tooltip. */
+    String tooltip() default "";
+
+    /** Optional display unit, such as "blocks" or "%". */
+    String unit() default "";
+
+    /** Whether changing this value requires a restart to take effect. */
+    boolean restartRequired() default false;
+
+    /** Whether generated editors should display this entry without editing it. */
+    boolean readOnly() default false;
+
+    /**
+     * Whether this entry may be included in an explicitly requested
+     * server-to-client configuration snapshot. Disabled by default.
+     */
+    boolean sync() default false;
 }

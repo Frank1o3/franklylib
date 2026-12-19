@@ -42,13 +42,15 @@ public class FranklyButton extends Button implements FranklyDepthAware {
     private static final int COLOR_TEXT_DISABLED = 0xFF_666666;
     private final @Nullable Identifier animation;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private int zIndex;
 
     private FranklyButton(int x, int y, int width, int height, Component message, OnPress onPress,
-            @Nullable Identifier animation, @Nullable Identifier style, int zIndex) {
+            @Nullable Identifier animation, @Nullable Identifier style, @Nullable String variant, int zIndex) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
         this.animation = animation;
         this.style = style;
+        this.variant = variant;
         this.zIndex = zIndex;
     }
 
@@ -69,7 +71,12 @@ public class FranklyButton extends Button implements FranklyDepthAware {
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
                 hoveredOrFocused, active, getX() + getWidth() / 2f, getY() + getHeight() / 2f);
 
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        FranklyUiStyles.ComponentState state = !active
+                ? FranklyUiStyles.ComponentState.DISABLED
+                : hovered ? FranklyUiStyles.ComponentState.HOVER
+                        : isFocused() ? FranklyUiStyles.ComponentState.FOCUSED
+                                : FranklyUiStyles.ComponentState.IDLE;
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "button", variant, state,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG_HOVER, COLOR_BG_DISABLED, 0, COLOR_TEXT, COLOR_TEXT_DISABLED, 0, 2,
                         FranklyUiStyle.BorderType.NONE, 0, 0));
         uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), getWidth(), getHeight(), hoveredOrFocused, active);
@@ -103,6 +110,7 @@ public class FranklyButton extends Button implements FranklyDepthAware {
         private boolean active = true;
         private @Nullable Identifier animation;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Integer zIndex;
 
         private Builder() {
@@ -146,6 +154,15 @@ public class FranklyButton extends Button implements FranklyDepthAware {
             return this;
         }
 
+        /** Selects a named component variant from the associated resource-pack theme. */
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Button style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         /** Sets the z-index depth of this button. */
         public Builder zIndex(int zIndex) {
             this.zIndex = zIndex;
@@ -157,8 +174,10 @@ public class FranklyButton extends Button implements FranklyDepthAware {
             OnPress press = onPress != null ? onPress : btn -> {
             };
             int resolvedZIndex = this.zIndex != null ? this.zIndex
-                    : (style != null ? FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex() : 0);
-            FranklyButton button = new FranklyButton(x, y, width, height, msg, press, animation, style, resolvedZIndex);
+                    : FranklyUiStyles.resolveComponent(style, "button", variant,
+                            FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
+            FranklyButton button = new FranklyButton(
+                    x, y, width, height, msg, press, animation, style, variant, resolvedZIndex);
             button.active = active;
             return button;
         }

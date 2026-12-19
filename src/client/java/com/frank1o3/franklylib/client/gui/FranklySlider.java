@@ -100,6 +100,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
     private final Consumer<Double> onValueCommitted;
     private final @Nullable Identifier animation;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private final @Nullable Component tooltip;
 
     // -------------------------------------------------------------------------
@@ -144,9 +145,11 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         };
         this.animation = b.animation;
         this.style = b.style;
+        this.variant = b.variant;
         this.tooltip = b.tooltip;
         this.zIndex = b.zIndex != null ? b.zIndex
-                : (b.style != null ? FranklyUiStyles.resolve(b.style, FranklyUiStyle.DEFAULT).zIndex() : 0);
+                : FranklyUiStyles.resolveComponent(b.style, "slider", b.variant,
+                        FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
 
         // Set initial normalised position (clamped + snapped).
         setNormalized(toNormalized(snapToStep(Math.clamp(b.initialValue, min, max))));
@@ -231,11 +234,14 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
             return;
         }
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
+        FranklyUiStyles.ComponentState state = FranklyUiStyles.ComponentState.interactionState(
+                active, hovered, isFocused());
         Font font = Minecraft.getInstance().font;
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
                 hoveredOrFocused, active, getX() + width / 2f, getY() + height / 2f);
 
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "slider", variant, state,
                 new FranklyUiStyle(COLOR_TRACK_BG, COLOR_TRACK_BG, COLOR_TRACK_BG, 0,
                         COLOR_TEXT_NORMAL, COLOR_TEXT_DISABLED, COLOR_FILL_ACTIVE, TRACK_INSET,
                         FranklyUiStyle.BorderType.NONE, 0, 0));
@@ -491,6 +497,7 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
 
         private @Nullable Identifier animation;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Component tooltip;
 
         private Component label;
@@ -620,6 +627,15 @@ public final class FranklySlider extends AbstractWidget implements FranklyDepthA
         /** Applies a resource-pack style, e.g. {@code modid:settings_slider}. */
         public Builder style(@Nullable Identifier style) {
             this.style = style;
+            return this;
+        }
+
+        /** Selects a named component variant from the selected UI style. */
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Slider style variant cannot be blank");
+            }
+            this.variant = variant;
             return this;
         }
 

@@ -27,10 +27,11 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
     private final Consumer<T> onSelect;
     private T current;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private int zIndex;
 
     private FranklyTabBar(int x, int y, int width, int height, List<T> tabs, Function<T, Component> labelMapper,
-            T current, Consumer<T> onSelect, @Nullable Identifier style, int zIndex) {
+            T current, Consumer<T> onSelect, @Nullable Identifier style, @Nullable String variant, int zIndex) {
         super(x, y, width, height, Component.empty());
         this.tabs = new ArrayList<>(tabs);
         this.labelMapper = labelMapper != null ? labelMapper : tab -> Component.literal(String.valueOf(tab));
@@ -38,6 +39,7 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
         this.onSelect = onSelect != null ? onSelect : value -> {
         };
         this.style = style;
+        this.variant = variant;
         this.zIndex = zIndex;
     }
 
@@ -75,28 +77,37 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
         boolean pointerPriority = FranklyInputPriority.isHovered(this, isHovered());
         int segmentWidth = tabs.isEmpty() ? width : width / tabs.size();
         Font font = Minecraft.getInstance().font;
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
-                new FranklyUiStyle(0x54_444444, 0x54_666666, 0x54_222222, 0, 0xFF_FFFFFF, 0xFF_666666, 0, 2,
-                        FranklyUiStyle.BorderType.NONE, 0, 0));
+        FranklyUiStyle fallback = new FranklyUiStyle(0x54_444444, 0x54_666666, 0x54_222222, 0,
+                0xFF_FFFFFF, 0xFF_666666, 0, 2, FranklyUiStyle.BorderType.NONE, 0, 0);
 
         for (int i = 0; i < tabs.size(); i++) {
             T tab = tabs.get(i);
             int x = getX() + i * segmentWidth;
             int tabWidth = i == tabs.size() - 1 ? getX() + width - x : segmentWidth;
-            boolean tabActive = !tab.equals(current);
+            boolean selected = java.util.Objects.equals(tab, current);
             boolean hovered = pointerPriority && mouseX >= x && mouseX < x + tabWidth
                     && mouseY >= getY() && mouseY < getY() + getHeight();
 
-            uiStyle.drawBox(graphics, x, getY(), tabWidth, getHeight(), hovered, tabActive);
+            FranklyUiStyles.ComponentState state = !active
+                    ? FranklyUiStyles.ComponentState.DISABLED
+                    : selected ? FranklyUiStyles.ComponentState.SELECTED
+                            : isFocused() ? FranklyUiStyles.ComponentState.FOCUSED
+                                    : hovered ? FranklyUiStyles.ComponentState.HOVER
+                                            : FranklyUiStyles.ComponentState.IDLE;
+            FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "tab_bar", variant, state, fallback);
+            if (selected) {
+                uiStyle = uiStyle.withBackground(uiStyle.selectedBackground());
+            }
+            uiStyle.drawBox(graphics, x, getY(), tabWidth, getHeight(), hovered && !selected, active);
 
-            int textColor = uiStyle.text(tabActive);
+            int textColor = uiStyle.text(active);
             int left = x + uiStyle.padding();
             int right = x + tabWidth - uiStyle.padding();
             FranklyGuiUtils.drawFittedText(FranklyGuiUtils.Justify.CENTER, graphics, font, labelMapper.apply(tab),
                     left, getY(), right, getY() + getHeight(), textColor);
 
             if (hovered) {
-                graphics.requestCursor(tabActive ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+                graphics.requestCursor(active ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
             }
         }
     }
@@ -125,6 +136,7 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
         private T current;
         private @Nullable Consumer<T> onSelect;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Integer zIndex;
 
         public Builder<T> bounds(int x, int y, int width, int height) {
@@ -160,6 +172,14 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
             return this;
         }
 
+        public Builder<T> variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Tab bar style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         /** Sets the z-index depth of this tab bar. */
         public Builder<T> zIndex(int zIndex) {
             this.zIndex = zIndex;
@@ -168,9 +188,10 @@ public class FranklyTabBar<T> extends AbstractWidget implements FranklyDepthAwar
 
         public FranklyTabBar<T> build() {
             int resolvedZIndex = this.zIndex != null ? this.zIndex
-                    : (style != null ? FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex() : 0);
+                    : FranklyUiStyles.resolveComponent(style, "tab_bar", variant,
+                            FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
             return new FranklyTabBar<>(x, y, width, height, tabs, labelMapper, current, onSelect, style,
-                    resolvedZIndex);
+                    variant, resolvedZIndex);
         }
     }
 }

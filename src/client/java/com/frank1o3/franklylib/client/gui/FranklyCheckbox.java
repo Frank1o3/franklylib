@@ -32,16 +32,18 @@ public class FranklyCheckbox extends AbstractWidget implements FranklyDepthAware
     private final Consumer<Boolean> onToggle;
     private boolean checked;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private int zIndex;
 
     private FranklyCheckbox(int x, int y, int width, int height, Component label, boolean checked,
-            Consumer<Boolean> onToggle, @Nullable Identifier style, int zIndex) {
+            Consumer<Boolean> onToggle, @Nullable Identifier style, @Nullable String variant, int zIndex) {
         super(x, y, width, height, Component.empty());
         this.label = label;
         this.checked = checked;
         this.onToggle = onToggle != null ? onToggle : value -> {
         };
         this.style = style;
+        this.variant = variant;
         this.zIndex = zIndex;
     }
 
@@ -65,8 +67,12 @@ public class FranklyCheckbox extends AbstractWidget implements FranklyDepthAware
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        FranklyUiStyles.ComponentState state = checked && active
+                ? FranklyUiStyles.ComponentState.SELECTED
+                : FranklyUiStyles.ComponentState.interactionState(active, hovered, isFocused());
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "checkbox", variant, state,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG_HOVER, COLOR_BG_DISABLED, COLOR_BORDER, COLOR_TEXT,
                         COLOR_TEXT_DISABLED, 0xFF66CC66, 2, FranklyUiStyle.BorderType.SQUARE, 0, 1));
         uiStyle.drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
@@ -123,6 +129,7 @@ public class FranklyCheckbox extends AbstractWidget implements FranklyDepthAware
         private boolean checked;
         private @Nullable Consumer<Boolean> onToggle;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Integer zIndex;
 
         public Builder bounds(int x, int y, int width, int height) {
@@ -153,6 +160,14 @@ public class FranklyCheckbox extends AbstractWidget implements FranklyDepthAware
             return this;
         }
 
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Checkbox style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         /** Sets the z-index depth of this checkbox. */
         public Builder zIndex(int zIndex) {
             this.zIndex = zIndex;
@@ -161,8 +176,9 @@ public class FranklyCheckbox extends AbstractWidget implements FranklyDepthAware
 
         public FranklyCheckbox build() {
             int resolvedZIndex = this.zIndex != null ? this.zIndex
-                    : (style != null ? FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex() : 0);
-            return new FranklyCheckbox(x, y, width, height, label, checked, onToggle, style, resolvedZIndex);
+                    : FranklyUiStyles.resolveComponent(style, "checkbox", variant,
+                            FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
+            return new FranklyCheckbox(x, y, width, height, label, checked, onToggle, style, variant, resolvedZIndex);
         }
     }
 }

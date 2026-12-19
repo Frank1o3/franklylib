@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Create a GitHub release and publish to Modrinth"
+        description: "Create a GitHub release"
         type: boolean
         default: false
         required: true
@@ -181,88 +181,3 @@ jobs:
           name: franklylib v${{ needs.build.outputs.version }}
           generate_release_notes: true
           files: ${{ steps.jar.outputs.jar }}
-
-  modrinth:
-    name: Publish to Modrinth
-    needs:
-      - build
-      - release
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.release == true }}
-
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Download compiled mod
-        uses: actions/download-artifact@v8
-        with:
-          name: franklylib-${{ needs.build.outputs.version }}
-          path: artifacts
-
-      - name: Locate compiled JAR
-        id: jar
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          JAR=$(find artifacts \
-            -type f \
-            -name '*.jar' \
-            ! -name '*-sources.jar' \
-            ! -name '*-dev.jar' \
-            ! -name '*-javadoc.jar' \
-            | head -n1)
-
-          if [ -z "$JAR" ]; then
-            echo "No compiled JAR found."
-            exit 1
-          fi
-
-          echo "Found: $JAR"
-          echo "jar=$JAR" >> "$GITHUB_OUTPUT"
-
-      - name: Fetch release changelog from GitHub
-        id: changelog
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          # Retrieve the body of the release that the previous job just created.
-          CHANGELOG=$(gh release view "v${{ needs.build.outputs.version }}" \
-            --repo "${{ github.repository }}" \
-            --json body \
-            --jq '.body')
-
-          if [ -z "$CHANGELOG" ]; then
-            CHANGELOG="See the [GitHub release](https://github.com/${{ github.repository }}/releases/tag/v${{ needs.build.outputs.version }}) for the full changelog."
-          fi
-
-          # Write to a temp file to safely handle multi-line content, then read
-          # it back into an output variable using the heredoc delimiter pattern.
-          echo "$CHANGELOG" > /tmp/changelog.md
-          {
-            echo "changelog<<__EOF__"
-            cat /tmp/changelog.md
-            echo "__EOF__"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Publish to Modrinth
-        uses: cloudnode-pro/modrinth-publish@v2
-        with:
-          token: ${{ secrets.MODRINTH_TOKEN }}
-          project: T3ajKLA0
-          version: ${{ needs.build.outputs.version }}
-          name: franklylib ${{ needs.build.outputs.version }}
-          changelog: ${{ steps.changelog.outputs.changelog }}
-          loaders: fabric
-          game-versions: ${{ needs.build.outputs.game_version }}
-          files: ${{ steps.jar.outputs.jar }}
-          environment: client_or_server_prefers_both
-          dependencies: |-
-            [{
-              "project_id": "P7dR8mSH",
-              "dependency_type": "required"
-            }]

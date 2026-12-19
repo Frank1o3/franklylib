@@ -28,6 +28,15 @@ public interface ConfigValueHandler<T> {
     T fromJson(JsonElement json);
 
     /**
+     * Parses a value while allowing recursive handlers to preserve previous
+     * elements when a nested value is absent. Existing custom handlers can
+     * keep implementing {@link #fromJson(JsonElement)} only.
+     */
+    default T fromJson(JsonElement json, T fallback) {
+        return fromJson(json);
+    }
+
+    /**
      * Applies this entry's constraints (e.g. {@link Range}) to {@code value}.
      * Handlers that don't have a relevant constraint just return
      * {@code value} unchanged.

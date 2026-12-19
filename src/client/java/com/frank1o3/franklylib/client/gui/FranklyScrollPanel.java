@@ -46,6 +46,7 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     private double scrollAmount;
     private @Nullable AbstractWidget focused;
     private @Nullable Identifier style;
+    private @Nullable String variant;
     private int zIndex;
 
     private FranklyScrollPanel(int x, int y, int width, int height) {
@@ -60,7 +61,21 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     public FranklyScrollPanel style(@Nullable Identifier style) {
         this.style = style;
         if (style != null && this.zIndex == 0) {
-            this.zIndex = FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex();
+            this.zIndex = FranklyUiStyles.resolveComponent(style, "scroll_panel", variant,
+                    FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
+        }
+        return this;
+    }
+
+    /** Selects a named component variant from the panel's resource-pack style. */
+    public FranklyScrollPanel variant(@Nullable String variant) {
+        if (variant != null && variant.isBlank()) {
+            throw new IllegalArgumentException("Scroll panel style variant cannot be blank");
+        }
+        this.variant = variant;
+        if (style != null && zIndex == 0) {
+            zIndex = FranklyUiStyles.resolveComponent(style, "scroll_panel", variant,
+                    FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
         }
         return this;
     }
@@ -82,7 +97,12 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     }
 
     public <T extends AbstractWidget> T addChild(T widget, int offsetY) {
-        children.add(new Entry(widget, offsetY));
+        return addChild(widget, 0, offsetY);
+    }
+
+    /** Adds a child at an offset within the panel's content area. */
+    public <T extends AbstractWidget> T addChild(T widget, int offsetX, int offsetY) {
+        children.add(new Entry(widget, offsetX, offsetY));
         contentHeight = Math.max(contentHeight, offsetY + widget.getHeight());
         layoutChildren();
         return widget;
@@ -102,7 +122,7 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     private void layoutChildren() {
         scrollAmount = Math.clamp(scrollAmount, 0, maxScroll());
         for (Entry entry : children) {
-            entry.widget.setX(getX());
+            entry.widget.setX(getX() + entry.offsetX);
             entry.widget.setY(getY() + entry.offsetY - (int) scrollAmount);
         }
     }
@@ -134,10 +154,14 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
         int mouseX = FranklyGuiUtils.mouseX();
         int mouseY = FranklyGuiUtils.mouseY();
         layoutChildren();
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
+        boolean childFocused = focused != null && focused.isFocused();
+        FranklyUiStyles.ComponentState state = FranklyUiStyles.ComponentState.interactionState(
+                active, hovered, childFocused);
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "scroll_panel", variant, state,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG, COLOR_BG, 0, 0xFFFFFFFF, 0xFFFFFFFF,
                         SCROLLBAR_THUMB, 0, FranklyUiStyle.BorderType.NONE, 0, 0));
-        uiStyle.drawBox(graphics, getX(), getY(), width, height, false, active);
+        uiStyle.drawBox(graphics, getX(), getY(), width, height, hovered || childFocused, active);
 
         graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
         for (Entry entry : children) {
@@ -234,6 +258,6 @@ public class FranklyScrollPanel extends AbstractWidget implements FranklyDepthAw
     public void updateWidgetNarration(NarrationElementOutput output) {
     }
 
-    private record Entry(AbstractWidget widget, int offsetY) {
+    private record Entry(AbstractWidget widget, int offsetX, int offsetY) {
     }
 }

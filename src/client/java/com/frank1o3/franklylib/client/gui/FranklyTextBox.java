@@ -23,13 +23,15 @@ public class FranklyTextBox extends AbstractWidget implements FranklyDepthAware 
 
     private final Component text;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
     private int zIndex;
 
     private FranklyTextBox(int x, int y, int width, int height, Component text,
-            @Nullable Identifier style, int zIndex) {
+            @Nullable Identifier style, @Nullable String variant, int zIndex) {
         super(x, y, width, height, text);
         this.text = text == null ? Component.empty() : text;
         this.style = style;
+        this.variant = variant;
         this.zIndex = zIndex;
     }
 
@@ -46,7 +48,9 @@ public class FranklyTextBox extends AbstractWidget implements FranklyDepthAware 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        FranklyUiStyles.ComponentState state = FranklyUiStyles.ComponentState.interactionState(
+                active, hovered, isFocused());
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "text_box", variant, state,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG, COLOR_BG, COLOR_BORDER, COLOR_TEXT, COLOR_TEXT, COLOR_TEXT, 3,
                         FranklyUiStyle.BorderType.SQUARE, 0, 1));
         uiStyle.drawBox(graphics, getX(), getY(), width, height, hovered, active);
@@ -78,6 +82,7 @@ public class FranklyTextBox extends AbstractWidget implements FranklyDepthAware 
         private int height = 20;
         private Component text = Component.empty();
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Integer zIndex;
 
         public Builder bounds(int x, int y, int width, int height) {
@@ -102,6 +107,14 @@ public class FranklyTextBox extends AbstractWidget implements FranklyDepthAware 
             return this;
         }
 
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Text box style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         public Builder zIndex(int zIndex) {
             this.zIndex = zIndex;
             return this;
@@ -110,8 +123,9 @@ public class FranklyTextBox extends AbstractWidget implements FranklyDepthAware 
         public FranklyTextBox build() {
             int resolvedZIndex = zIndex != null
                     ? zIndex
-                    : (style != null ? FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex() : 0);
-            return new FranklyTextBox(x, y, width, height, text, style, resolvedZIndex);
+                    : FranklyUiStyles.resolveComponent(style, "text_box", variant,
+                            FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
+            return new FranklyTextBox(x, y, width, height, text, style, variant, resolvedZIndex);
         }
     }
 }

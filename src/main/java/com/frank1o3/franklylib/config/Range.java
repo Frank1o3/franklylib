@@ -7,8 +7,9 @@ import java.lang.annotation.Target;
 
 /**
  * Clamps a numeric {@link ConfigEntry} into {@code [min, max]} while loading
- * JSON. Ignored by non-numeric handlers. Also read by generic UI generation
- * (e.g. a Mod Menu screen) to pick a slider's bounds.
+ * JSON or applying {@link FranklyConfigHolder#update}. Ignored by non-numeric
+ * handlers. Also read by generic UI generation (e.g. a Mod Menu screen) to
+ * pick a slider's bounds.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.FIELD, ElementType.METHOD, ElementType.RECORD_COMPONENT })

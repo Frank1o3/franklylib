@@ -65,10 +65,6 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
     private static final int COLOR_TEXT = 0xFF_FFFFFF;
     private static final int COLOR_TEXT_DISABLED = 0xFF_666666;
     private static final int COLOR_CURSOR = 0xFF_FFFFFF;
-    private static final int COLOR_BUTTON_BG = 0x66_555555;
-    private static final int COLOR_BUTTON_HOVER = 0x88_777777;
-    private static final int COLOR_BUTTON_DISABLED = 0x44_333333;
-
     private static final int BUTTON_WIDTH = 16;
     private static final int TEXT_PADDING = 4;
 
@@ -85,6 +81,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
     private final Consumer<Double> onValueCommitted;
     private final @Nullable Identifier animation;
     private final @Nullable Identifier style;
+    private final @Nullable String variant;
 
     // -------------------------------------------------------------------------
     // Mutable state
@@ -115,8 +112,10 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
         };
         this.animation = b.animation;
         this.style = b.style;
+        this.variant = b.variant;
         this.zIndex = b.zIndex != null ? b.zIndex
-                : (b.style != null ? FranklyUiStyles.resolve(b.style, FranklyUiStyle.DEFAULT).zIndex() : 0);
+                : FranklyUiStyles.resolveComponent(b.style, "number_input", b.variant,
+                        FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
 
         this.value = Math.clamp(b.initialValue, minValue, maxValue);
         this.editingText = null;
@@ -182,11 +181,13 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
         int mouseY = FranklyGuiUtils.mouseY();
         boolean hoveredOrFocused = FranklyInputPriority.isHoveredOrFocused(this, isHovered(), isFocused());
         boolean pointerPriority = FranklyInputPriority.isHovered(this, isHovered());
+        FranklyUiStyles.ComponentState state = FranklyUiStyles.ComponentState.interactionState(
+                active, pointerPriority, isFocused());
         Font font = Minecraft.getInstance().font;
         FranklyUiAnimation frame = FranklyUiAnimations.beginTransform(graphics, this, animation,
                 hoveredOrFocused, active, getX() + width / 2f, getY() + height / 2f);
 
-        FranklyUiStyle uiStyle = FranklyUiStyles.resolve(style,
+        FranklyUiStyle uiStyle = FranklyUiStyles.resolveComponent(style, "number_input", variant, state,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG_HOVER, 0x54222222, COLOR_BORDER, COLOR_TEXT,
                         COLOR_TEXT_DISABLED, COLOR_CURSOR, TEXT_PADDING, FranklyUiStyle.BorderType.SQUARE, 0, 1));
         uiStyle.withAlpha(frame.alpha()).drawBox(graphics, getX(), getY(), width, height, hoveredOrFocused, active);
@@ -218,15 +219,15 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
         // Up button
         boolean hoverUp = pointerPriority && isMouseOverButton(mouseX, mouseY, btnX, btnY, BUTTON_WIDTH, btnHeight / 2);
         boolean hoverDown = pointerPriority && isMouseOverButton(mouseX, mouseY, btnX, btnY + btnHeight / 2, BUTTON_WIDTH, btnHeight / 2);
-        int upBg = !active ? COLOR_BUTTON_DISABLED : hoverUp ? COLOR_BUTTON_HOVER : COLOR_BUTTON_BG;
-        int downBg = !active ? COLOR_BUTTON_DISABLED : hoverDown ? COLOR_BUTTON_HOVER : COLOR_BUTTON_BG;
+        int upBg = uiStyle.background(hoverUp, active);
+        int downBg = uiStyle.background(hoverDown, active);
 
         // Draw buttons with simple rectangles (no border for simplicity)
         graphics.fill(btnX, btnY, btnX + BUTTON_WIDTH, btnY + btnHeight / 2, upBg);
         graphics.fill(btnX, btnY + btnHeight / 2, btnX + BUTTON_WIDTH, btnY + btnHeight, downBg);
 
         // Plus/minus symbols
-        int textColorBtn = active ? 0xFF_FFFFFF : 0xFF_666666;
+        int textColorBtn = uiStyle.text(active);
         String upSymbol = "+";
         String downSymbol = "-";
         int symbolYOffset = (btnHeight / 2 - font.lineHeight) / 2;
@@ -555,6 +556,7 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
         private Consumer<Double> onValueCommitted;
         private @Nullable Identifier animation;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Integer zIndex;
 
         private Builder() {
@@ -567,6 +569,14 @@ public class FranklyNumberInput extends AbstractWidget implements FranklyDepthAw
 
         public Builder style(@Nullable Identifier style) {
             this.style = style;
+            return this;
+        }
+
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Number input style variant cannot be blank");
+            }
+            this.variant = variant;
             return this;
         }
 

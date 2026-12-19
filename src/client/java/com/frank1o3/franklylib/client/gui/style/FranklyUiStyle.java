@@ -60,6 +60,133 @@ public record FranklyUiStyle(int background, int hoverBackground, int disabledBa
                 zIndex);
     }
 
+    /** CSS-style state overrides for building themed variants without constructing a full record. */
+    public FranklyUiStyle withBackground(int background) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, padding, borderType, borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle withHoverBackground(int hoverBackground) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, padding, borderType, borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle withDisabledBackground(int disabledBackground) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, padding, borderType, borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle withBorder(int borderColor, BorderType borderType, int borderRadius, int borderWidth) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, padding, borderType,
+                Math.max(0, borderRadius), Math.max(0, borderWidth), zIndex);
+    }
+
+    public FranklyUiStyle withTextColors(int textColor, int disabledTextColor) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, padding, borderType, borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle withAccent(int accentColor) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground(accentColor), padding, borderType,
+                borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle withSelectedBackground(int selectedBackground) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, padding, borderType, borderRadius, borderWidth, zIndex);
+    }
+
+    public FranklyUiStyle withPadding(int padding) {
+        return new FranklyUiStyle(background, hoverBackground, disabledBackground, borderColor, textColor,
+                disabledTextColor, accentColor, selectedBackground, Math.max(0, padding), borderType,
+                borderRadius, borderWidth, zIndex);
+    }
+
+    /** Alias that matches common CSS/animation terminology. */
+    public FranklyUiStyle withOpacity(float opacity) {
+        return withAlpha(opacity);
+    }
+
+    /** Parses #RGB, #RGBA, #RRGGBB, legacy #AARRGGBB, rgb(), and rgba() colours. */
+    public static int parseCssColor(String value) {
+        if (value == null) {
+            throw new IllegalArgumentException("Colour cannot be null");
+        }
+        String css = value.trim().toLowerCase(java.util.Locale.ROOT);
+        if (css.startsWith("#")) {
+            String hex = css.substring(1);
+            if (hex.length() == 3) {
+                StringBuilder expanded = new StringBuilder(8);
+                for (int i = 0; i < hex.length(); i++) {
+                    char c = hex.charAt(i);
+                    expanded.append(c).append(c);
+                }
+                hex = expanded.toString();
+            }
+            if (hex.length() == 4) {
+                StringBuilder expanded = new StringBuilder(8);
+                for (int i = 0; i < hex.length(); i++) {
+                    char c = hex.charAt(i);
+                    expanded.append(c).append(c);
+                }
+                hex = expanded.toString();
+                int rgb = (int) (Long.parseLong(hex.substring(0, 6), 16) & 0xFFFFFF);
+                int alpha = (int) (Long.parseLong(hex.substring(6, 8), 16) & 0xFF);
+                return (alpha << 24) | rgb;
+            }
+            if (hex.length() == 6) {
+                return (int) (0xFF000000L | Long.parseLong(hex, 16));
+            }
+            if (hex.length() == 8) {
+                return (int) Long.parseLong(hex, 16);
+            }
+            throw new IllegalArgumentException("Invalid CSS hex colour: " + value);
+        }
+        if (css.startsWith("rgb")) {
+            boolean alpha = css.startsWith("rgba");
+            int open = css.indexOf('(');
+            int close = css.indexOf(')', open + 1);
+            if (open < 0 || close < 0) {
+                throw new IllegalArgumentException("Invalid CSS RGB colour: " + value);
+            }
+            String[] parts = css.substring(open + 1, close).split(",");
+            if (parts.length != (alpha ? 4 : 3)) {
+                throw new IllegalArgumentException("Invalid CSS RGB colour: " + value);
+            }
+            int red = clampCssChannel(parts[0]);
+            int green = clampCssChannel(parts[1]);
+            int blue = clampCssChannel(parts[2]);
+            int a = alpha ? Math.round(cssFloat(parts[3]) * 255f) : 255;
+            a = Math.clamp(a, 0, 255);
+            return (a << 24) | (red << 16) | (green << 8) | blue;
+        }
+        return switch (css) {
+            case "transparent" -> 0x00000000;
+            case "black" -> 0xFF000000;
+            case "white" -> 0xFFFFFFFF;
+            case "red" -> 0xFFFF0000;
+            case "green" -> 0xFF008000;
+            case "blue" -> 0xFF0000FF;
+            case "yellow" -> 0xFFFFFF00;
+            case "gray", "grey" -> 0xFF808080;
+            default -> throw new IllegalArgumentException("Unsupported CSS colour: " + value);
+        };
+    }
+
+    private static int clampCssChannel(String value) {
+        return Math.clamp(Math.round(cssFloat(value)), 0, 255);
+    }
+
+    private static float cssFloat(String value) {
+        String trimmed = value.trim();
+        if (trimmed.endsWith("%")) {
+            return Float.parseFloat(trimmed.substring(0, trimmed.length() - 1)) * 2.55f;
+        }
+        return Float.parseFloat(trimmed);
+    }
+
     /** Draws a fill and optional border using only vanilla GUI primitives. */
     public void drawBox(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
             boolean hovered, boolean active) {

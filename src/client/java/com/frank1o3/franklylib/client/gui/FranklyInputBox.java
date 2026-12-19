@@ -27,16 +27,18 @@ public class FranklyInputBox extends EditBox implements FranklyDepthAware {
     private final @Nullable Identifier style;
     private final @Nullable Predicate<String> filter;
     private final @Nullable Consumer<String> onSubmit;
+    private final @Nullable String variant;
     private int scrollOffset;
     private int zIndex;
 
     private FranklyInputBox(int x, int y, int width, int height, String initialValue,
             @Nullable Predicate<String> filter, int maxLength, @Nullable Consumer<String> onChanged,
-            @Nullable Consumer<String> onSubmit, @Nullable Identifier style, int zIndex) {
+            @Nullable Consumer<String> onSubmit, @Nullable Identifier style, @Nullable String variant, int zIndex) {
         super(Minecraft.getInstance().font, x, y, width, height, Component.empty());
         this.style = style;
         this.filter = filter;
         this.onSubmit = onSubmit;
+        this.variant = variant;
         this.zIndex = zIndex;
         setBordered(false);
         setMaxLength(maxLength > 0 ? maxLength : Integer.MAX_VALUE);
@@ -162,7 +164,10 @@ public class FranklyInputBox extends EditBox implements FranklyDepthAware {
     }
 
     private FranklyUiStyle resolvedStyle() {
-        return FranklyUiStyles.resolve(style,
+        boolean hovered = FranklyInputPriority.isHovered(this, isHovered());
+        FranklyUiStyles.ComponentState state = FranklyUiStyles.ComponentState.interactionState(
+                active, hovered, isFocused());
+        return FranklyUiStyles.resolveComponent(style, "input", variant, state,
                 new FranklyUiStyle(COLOR_BG, COLOR_BG, COLOR_BG, COLOR_BORDER, COLOR_TEXT, COLOR_TEXT, COLOR_CURSOR, 3,
                         FranklyUiStyle.BorderType.SQUARE, 0, 1));
     }
@@ -213,6 +218,7 @@ public class FranklyInputBox extends EditBox implements FranklyDepthAware {
         private @Nullable Consumer<String> onChanged;
         private @Nullable Consumer<String> onSubmit;
         private @Nullable Identifier style;
+        private @Nullable String variant;
         private @Nullable Integer zIndex;
 
         public Builder bounds(int x, int y, int width, int height) {
@@ -253,6 +259,14 @@ public class FranklyInputBox extends EditBox implements FranklyDepthAware {
             return this;
         }
 
+        public Builder variant(@Nullable String variant) {
+            if (variant != null && variant.isBlank()) {
+                throw new IllegalArgumentException("Input style variant cannot be blank");
+            }
+            this.variant = variant;
+            return this;
+        }
+
         public Builder zIndex(int zIndex) {
             this.zIndex = zIndex;
             return this;
@@ -261,9 +275,10 @@ public class FranklyInputBox extends EditBox implements FranklyDepthAware {
         public FranklyInputBox build() {
             int resolvedZIndex = zIndex != null
                     ? zIndex
-                    : (style != null ? FranklyUiStyles.resolve(style, FranklyUiStyle.DEFAULT).zIndex() : 0);
+                    : FranklyUiStyles.resolveComponent(style, "input", variant,
+                            FranklyUiStyles.ComponentState.IDLE, FranklyUiStyle.DEFAULT).zIndex();
             return new FranklyInputBox(x, y, width, height, initialValue, filter, maxLength,
-                    onChanged, onSubmit, style, resolvedZIndex);
+                    onChanged, onSubmit, style, variant, resolvedZIndex);
         }
     }
 }

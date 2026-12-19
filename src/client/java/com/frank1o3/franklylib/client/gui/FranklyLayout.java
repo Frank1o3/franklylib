@@ -28,11 +28,13 @@ public final class FranklyLayout {
 
     private final int x;
     private int y;
+    private final int startY;
     private final int spacing;
 
     private FranklyLayout(int x, int y, int spacing) {
         this.x = x;
         this.y = y;
+        this.startY = y;
         this.spacing = spacing;
     }
 
@@ -70,5 +72,32 @@ public final class FranklyLayout {
     public FranklyLayout gap(int extra) {
         y += extra;
         return this;
+    }
+
+    /** Returns the next y position for a row and advances by an explicit item height plus the layout spacing. */
+    public int nextRow(int rowHeight) {
+        return next(rowHeight);
+    }
+
+    /** Returns a cursor position for a grid-style item at the supplied column and row. */
+    public int gridY(int row, int rowHeight) {
+        return y + row * (rowHeight + spacing);
+    }
+
+    /** Repositions the cursor without changing the layout's fixed x edge. */
+    public FranklyLayout moveTo(int nextY) {
+        y = nextY;
+        return this;
+    }
+
+    /** Resets the cursor to the layout's original position. */
+    public FranklyLayout reset() {
+        y = startY;
+        return this;
+    }
+
+    /** Returns the configured spacing between items. */
+    public int spacing() {
+        return spacing;
     }
 }
