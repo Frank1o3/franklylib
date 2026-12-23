@@ -350,6 +350,9 @@ public final class FranklyUiStyles {
         if (value == null) {
             return fallback;
         }
+        if (key.equals("border") && !colors.has(key) && value.isJsonObject()) {
+            return fallback;
+        }
         JsonElement resolved = resolveToken(value, tokens, new HashSet<>());
         if (resolved.isJsonPrimitive() && resolved.getAsJsonPrimitive().isNumber()) {
             return resolved.getAsInt();

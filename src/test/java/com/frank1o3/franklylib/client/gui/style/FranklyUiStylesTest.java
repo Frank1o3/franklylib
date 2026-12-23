@@ -63,6 +63,52 @@ public final class FranklyUiStylesTest {
     }
 
     @Test
+    public void resolvesComponentBorderColorsForBaseVariantAndInteractionStates() {
+        Identifier baseId = Identifier.fromNamespaceAndPath("test", "border_base");
+        Identifier derivedId = Identifier.fromNamespaceAndPath("test", "border_derived");
+        Map<Identifier, JsonObject> definitions = Map.of(
+                baseId, json("""
+                        {
+                          "tokens": {"border": "#112233", "focus": "#445566", "hover": "#778899"},
+                          "colors": {"border_color": "$border"},
+                          "components": {
+                            "button": {
+                              "states": {
+                                "focused": {"border_color": "$focus"},
+                                "hover": {"border_color": "$hover"}
+                              },
+                              "variants": {
+                                "primary": {
+                                  "border_color": "#AABBCC",
+                                  "states": {"focused": {"border_color": "#DDEEFF"}}
+                                }
+                              }
+                            }
+                          }
+                        }
+                        """),
+                derivedId, json("""
+                        {
+                          "extends": "test:border_base",
+                          "tokens": {"focus": "#ABCDEF"}
+                        }
+                        """));
+
+        Map<Identifier, FranklyUiStyles.ResolvedTheme> resolved = FranklyUiStyles.resolveDefinitions(definitions);
+        FranklyUiStyles.ResolvedTheme theme = resolved.get(derivedId);
+
+        assertEquals(0xFF112233, theme.style().borderColor());
+        assertEquals(0xFFABCDEF, FranklyUiStyles.resolveComponent(theme, "button", null,
+                FranklyUiStyles.ComponentState.FOCUSED).borderColor());
+        assertEquals(0xFF778899, FranklyUiStyles.resolveComponent(theme, "button", null,
+                FranklyUiStyles.ComponentState.HOVER).borderColor());
+        assertEquals(0xFFAABBCC, FranklyUiStyles.resolveComponent(theme, "button", "primary",
+                FranklyUiStyles.ComponentState.IDLE).borderColor());
+        assertEquals(0xFFDDEEFF, FranklyUiStyles.resolveComponent(theme, "button", "primary",
+                FranklyUiStyles.ComponentState.FOCUSED).borderColor());
+    }
+
+    @Test
     public void rejectsCircularInheritanceAndUnknownTokens() {
         Identifier first = Identifier.fromNamespaceAndPath("test", "first");
         Identifier second = Identifier.fromNamespaceAndPath("test", "second");
@@ -95,6 +141,23 @@ public final class FranklyUiStylesTest {
         Identifier id = Identifier.fromNamespaceAndPath("test", "invalid_state");
         Map<Identifier, FranklyUiStyles.ResolvedTheme> resolved = FranklyUiStyles.resolveDefinitions(Map.of(
                 id, json("{\"components\":{\"button\":{\"states\":{\"hovered\":{\"background\":\"#112233\"}}}}}")));
+
+        assertFalse(resolved.containsKey(id));
+    }
+
+    @Test
+    public void rejectsStringBorderValuesInComponentDefinitions() {
+        Identifier id = Identifier.fromNamespaceAndPath("test", "invalid_border");
+        Map<Identifier, FranklyUiStyles.ResolvedTheme> resolved = FranklyUiStyles.resolveDefinitions(Map.of(
+                id, json("""
+                        {
+                          "components": {
+                            "button": {
+                              "states": {"focused": {"border": "#112233"}}
+                            }
+                          }
+                        }
+                        """)));
 
         assertFalse(resolved.containsKey(id));
     }
