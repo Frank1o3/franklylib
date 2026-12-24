@@ -6,7 +6,7 @@ FranklyLib is a Fabric library for mods that need custom interfaces, triangle me
 
 - Minecraft 26.4.1
 - Fabric Loader 0.20.1 or newer
-- Fabric API 0.170.0+26.4.1 or newer
+- Fabric API 0.170.1+26.4.1 or newer
 - Java 25 or newer
 
 ## For players
